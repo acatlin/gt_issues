@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: The loop, and git in ten minutes · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="The loop every change follows (issue, branch, commits, pull request, checks, review, merge, and the issue closes) and just enough git to follow it: snapshots, the staging area, parents, branches as pointers, HEAD, origin, fetch, pull and push. Why one branch per issue turns the history into a trace of an agent's work.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li aria-current="step"></li><li></li><li></li><li></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 1 of 6 · about 14 minutes</p>
+  <h1>The loop, and git in ten minutes</h1>
+  <p class="lede">Every change in this course travels one loop: an issue, a branch, commits, a pull request, checks, a review, a merge, and the issue closes. This lesson walks the loop once, then gives you the ten minutes of git it stands on.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Take one issue round the loop, and <strong>read the commit graph it leaves behind</strong>: which commits did the issue's work, where each branch and <code>HEAD</code> point, and what a merge joined.</p>
+  </div>
+
+  <h2 id="loop">One loop for every change</h2>
+  <p>Every change goes round this loop, whether you make it or an <a href="../reference/glossary.html#agent">agent</a> does. GitHub calls its version <a href="https://docs.github.com/en/get-started/using-github/github-flow">GitHub flow</a>, <q>a lightweight, branch-based workflow</q>: create a branch, make changes, open a pull request, address review comments, merge, delete the branch. This course adds an <a href="../reference/glossary.html#issue">issue</a> at the front and lets the merge close it. That makes five stages, each with its own colour on these pages.</p>
+  <ol class="modes-strip">
+    <li class="issue"><strong>Issue</strong>What is asked, and how you will know it is done.</li>
+    <li class="branch"><strong>Branch</strong>One issue's commits, kept apart from <code>main</code>.</li>
+    <li class="pr"><strong>Pull request</strong>The change on show, with its evidence.</li>
+    <li class="checks"><strong>Checks and review</strong>Automated tests first, then a person.</li>
+    <li class="merge"><strong>Merge</strong>The work joins <code>main</code>, and the issue closes.</li>
+  </ol>
+  <p>Here is one trip round it, in an invented case. A community radio station has a small tool that emails each presenter a reminder of their slot. A presenter reports that in summer the times come out an hour early, and issue #12 records it. You create a <a href="../reference/glossary.html#branch">branch</a> named after the issue, <code>12-slot-times</code>, commit a test that fails on a summer slot, then the fix, and push. You open a <a href="../reference/glossary.html#pull-request">pull request</a> whose description contains the <a href="../reference/glossary.html#closing-keyword">closing keyword</a> <code>Closes #12</code>. The <a href="../reference/glossary.html#check">checks</a> run the tests on GitHub, a teammate <a href="../reference/glossary.html#review">reviews</a> and approves, and you <a href="../reference/glossary.html#merge">merge</a>. GitHub then closes #12 for you: <q>If you link with a keyword, the issue will close automatically when the pull request merges.</q><span class="snref"></span><span class="sidenote">Only if the pull request targets the repository's <a href="../reference/glossary.html#default-branch">default branch</a>, usually <code>main</code>. Into any other branch the keywords <q>are ignored, no links are created, and merging the PR has no effect on the issues</q>, according to <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">Linking a pull request to an issue</a>. <a href="0003-pull-requests-carry-the-evidence.html">Lesson 3</a> has the rest of the rules.</span></p>
+  <p>Each stage leaves a record, and the records are the point. The course's argument fits in one sentence: the issue is the spec, the pull request is the evidence, the checks are the first evaluation, and the history is the trace. Later lessons take the first three in turn. This one is about the last, which <a href="../reference/glossary.html#git">git</a> keeps for you.</p>
+
+  <h2 id="git">Git in ten minutes</h2>
+  <p>Git records a project as a series of snapshots. Each time you commit, says <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"><cite>Pro Git</cite></a>, git <q>basically takes a picture of what all your files look like at that moment and stores a reference to that snapshot</q>. Six ideas will carry you through this week.</p>
+  <ul>
+    <li><strong>Three places.</strong> You edit files in the <a href="../reference/glossary.html#working-tree">working tree</a>. <code>git add</code> copies the changes you choose to the <a href="../reference/glossary.html#staging-area">staging area</a>. <code>git commit</code> <q>takes the files as they are in the staging area and stores that snapshot permanently</q>. A <a href="../reference/glossary.html#commit">commit</a> therefore holds what you staged, not everything you edited, and <a href="https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"><code>git status</code></a> shows you which is which.</li>
+    <li><strong>Commits point to their parents.</strong> Each commit stores <q><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">pointers to the commit or commits that directly came before this commit</a></q>: none for the first commit, one for an ordinary commit, two or more for a merge. Follow the pointers back from any commit and you have its history.</li>
+    <li><strong>A branch is a pointer.</strong> <q>A branch in Git is simply a lightweight movable pointer to one of these commits.</q> Commit on a branch and its pointer moves to the new commit. Making one costs almost nothing: <a href="https://git-scm.com/docs/git-switch"><code>git switch -c 12-slot-times</code></a> creates the branch where you stand and moves you onto it.</li>
+    <li><strong><code>HEAD</code> says where you are.</strong> Git <q>keeps a special pointer called <a href="../reference/glossary.html#head"><code>HEAD</code></a></q> that points to the branch you are on. Your next commit moves that branch and no other.</li>
+    <li><strong><code>origin</code> is where you cloned from.</strong> To <a href="../reference/glossary.html#clone">clone</a> is to receive <q><a href="https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository">a full copy of nearly all data that the server has</a></q>. The server becomes a <a href="../reference/glossary.html#remote">remote</a> called <a href="../reference/glossary.html#origin"><code>origin</code></a>, in <a href="https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes"><cite>Pro Git</cite>'s</a> words <q>the default name Git gives to the server you cloned from</q>. Git also keeps <a href="https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches">remote-tracking branches</a> such as <code>origin/main</code>: where <code>main</code> stood on origin the last time you were in touch.</li>
+    <li><strong>Fetch, pull, push.</strong> <code>git fetch</code> <q>only downloads the data to your local repository</q>: it moves <code>origin/main</code> and leaves your branches and files alone. <code>git pull</code> fetches, then brings the remote branch into yours.<span class="snref"></span><span class="sidenote">How it brings them in is a setting. The <a href="https://git-scm.com/docs/git-pull">git-pull manual</a> describes fast-forward-only updates, where a pull <q>fails if your local branch has diverged from the remote branch</q>, and adds <q>This is the default.</q> Your settings can change that. If you never commit on your own <code>main</code>, every pull into it is a fast-forward and the question never arises.</span> <a href="../reference/glossary.html#push"><code>git push</code></a> sends your commits up, and is refused if someone pushed first: you <q>have to fetch their work first and incorporate it into yours</q>.</li>
+  </ul>
+  <p>One trip round the loop, from your side of it, for the radio station's issue:</p>
+  <pre><code>git switch main
+git pull                          # bring main up to date
+git switch -c 12-slot-times       # new branch here; HEAD moves to it
+# edit and run the tests, then:
+git status                        # what changed, and what is staged
+git add rota/email.py tests/test_email.py
+git commit -m "Show slot times in local time" -m "Refs #12"
+git push -u origin 12-slot-times  # -u: later pulls know where to look
+gh pr create --title "Show slot times in local time" --body "Closes #12"
+# after the merge on GitHub:
+git switch main
+git pull</code></pre>
+  <p>To see the graph for yourself, run <code>git log --oneline --graph --all</code>. Without <code>--all</code>, <code>git log</code> <q><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">will only show commit history below the branch you've checked out</a></q>. Drawn out, the issue's trip looks like this.</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 212" role="img" aria-label="A commit graph. On the top row, four commits on main, each with an arrow to the one before it: start, reminders, other work, and a merge commit. A branch leaves after the reminders commit with two commits, failing test and the fix, which together are the work for issue 12. The merge commit has two arrows, one to other work and one to the fix, so it has two parents. Pointers on the right: HEAD points to main, main points to the merge commit, and the branch pointer 12-slot-times still points to the fix.">
+      <defs>
+        <marker id="l1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <path class="line" d="M91 60H47" marker-end="url(#l1-arrow)"/>
+      <path class="line" d="M221 60H112" marker-end="url(#l1-arrow)"/>
+      <path class="line" d="M341 60H242" marker-end="url(#l1-arrow)"/>
+      <path class="line-branch" d="M164 133L108 69" marker-end="url(#l1-arrow)"/>
+      <path class="line-branch" d="M281 140H182" marker-end="url(#l1-arrow)"/>
+      <path class="line-branch" d="M345 67L298 130" marker-end="url(#l1-arrow)"/>
+      <circle class="dot-main" cx="35" cy="60" r="9"/>
+      <circle class="dot-main" cx="100" cy="60" r="9"/>
+      <circle class="dot-main" cx="230" cy="60" r="9"/>
+      <circle class="dot-main" cx="350" cy="60" r="9"/>
+      <circle class="dot-branch" cx="170" cy="140" r="9"/>
+      <circle class="dot-branch" cx="290" cy="140" r="9"/>
+      <text class="t-small" x="35" y="40" text-anchor="middle">start</text>
+      <text class="t-small" x="100" y="40" text-anchor="middle">reminders</text>
+      <text class="t-small" x="230" y="40" text-anchor="middle">other work</text>
+      <text class="t-small" x="350" y="40" text-anchor="middle">merge: two parents</text>
+      <text class="t-small" x="170" y="166" text-anchor="middle">failing test</text>
+      <text class="t-small" x="290" y="166" text-anchor="middle">the fix</text>
+      <rect class="box" x="370" y="48" width="44" height="24" rx="4"/>
+      <text x="392" y="64" text-anchor="middle">main</text>
+      <path class="line" d="M370 60H361" marker-end="url(#l1-arrow)"/>
+      <rect class="box-accent" x="432" y="48" width="44" height="24" rx="4"/>
+      <text class="t-accent" x="454" y="64" text-anchor="middle">HEAD</text>
+      <path class="line" d="M432 60H416" marker-end="url(#l1-arrow)"/>
+      <rect class="m-branch" x="312" y="128" width="104" height="24" rx="4"/>
+      <text x="364" y="144" text-anchor="middle">12-slot-times</text>
+      <path class="line" d="M312 140H301" marker-end="url(#l1-arrow)"/>
+      <path class="line" d="M160 178V184H300V178"/>
+      <text class="t-small" x="230" y="202" text-anchor="middle">the work for issue #12: one branch, two commits</text>
+    </svg>
+    <figcaption>One issue's branch, merged back. Each arrow points from a commit to its parent, the way git stores them. The rows are only for drawing: to git, <code>main</code> and <code>12-slot-times</code> are just the labels on the right. The drawing is ours; the terms are <cite>Pro Git</cite>'s.</figcaption>
+  </figure>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>The loop is an experiment with its paperwork done. The issue is the analysis plan, written before you look: the question, and what result would count as an answer. The branch is a run, kept apart from the published results; the commits are its log, the checks are the validation suite, and the merge is the decision to publish. Git's history then answers the question you ask of any result: which plan produced this, and by what steps? The analogy breaks at the plan. A pre-registered plan is fixed once filed. An issue can be edited at any time, even after the work is done, so if the target moved while you worked, say so in the pull request.</p>
+  </div>
+
+  <h2 id="trace">One branch per issue, and why agents need it</h2>
+  <p>GitHub flow gives a tip: <q>Make a separate branch for each set of unrelated changes.</q> That, it says, <q>makes it easier for you and future collaborators to understand the changes and to revert or build on them</q>. This course is stricter: one issue, one branch, named with the issue's number. Then the graph answers questions by itself. Which commits did the work for #12? The two on <code>12-slot-times</code>. When was the work accepted, and on top of what? The merge commit and its two parents say. (From lesson 3 on, this course squash-merges instead: <code>main</code> gets one commit per issue, with one parent, and the branch's own commits stay on the pull request's Commits tab.)</p>
+  <p>The rule matters more when an agent does the work. Anthropic, building a coding agent that works across many sessions, asked it <q>to work on only one feature at a time</q>, which <q>turned out to be critical to addressing the agent’s tendency to do too much at once</q>. It also had the agent <q>commit its progress to git with descriptive commit messages</q>, and each new session began by reading a progress file and the <q>git commit logs</q> (<a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a>, 2025). Matt Pocock's skills, which this course uses later, work <q>one ticket per session, clearing context between tickets</q> (<a href="https://www.aihero.dev/skills-implement">AI Hero</a>). And Claude Code links a <a href="../reference/glossary.html#session">session</a> to the pull request it opens, so that <code>claude --from-pr</code> <a href="https://code.claude.com/docs/en/common-workflows">finds the session again</a>.</p>
+  <p>Line them up and every record points at the same piece of work: one issue, one session, one branch, one pull request. Later in the course you will read an agent's <a href="../reference/glossary.html#trace">trace</a>, the full record of a run. The git history is the part of that record that stays with the code. GitHub flow ends by deleting the branch, but promises that <q>Your pull request and commit history will not be deleted.</q> Know its limit: the history shows what changed, not what the agent tried and threw away. That lives in the session's <a href="../reference/glossary.html#transcript">transcript</a>, which <a href="0006-when-the-agent-opens-the-pull-request.html">lesson 6</a> shows you how to find.</p>
+
+  <div class="reveal" id="l1-read-graph" data-min-chars="140">
+    <p class="reveal-title">Your turn: read a commit graph</p>
+    <p>An invented case. Priya keeps the catalogue of a choir's music library in a small Python tool, and she is working on issue #8: scores with no composer break the export. Her teammate Sam has been busy too. Priya runs <code>git fetch</code>, then looks at the graph:</p>
+    <pre><code>$ git log --oneline --graph --all
+* 9adf207 (origin/main, origin/HEAD) Add search by voice part
+| * 5835314 (HEAD -&gt; 8-no-composer) Export blank composer as Unknown
+| * a083062 Add failing test for no composer
+|/
+* 31780ea (main) Export the catalogue as CSV
+* 9e8159a First commit</code></pre>
+    <p>Before you read on, answer four questions in a line each. Which commits are the work for issue #8? If Priya commits now, which pointer moves? What did her <code>git fetch</code> change, and what did it leave alone? When her pull request is merged with a merge commit, which two commits will be its parents?</p>
+    <label for="l1-answer">Your four answers</label>
+    <textarea id="l1-answer" rows="7"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few sentences. Producing an answer first is what makes the worked one stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong>1. The work.</strong> <code>a083062</code> and <code>5835314</code>, the two commits you reach from <code>8-no-composer</code> but not from <code>main</code>. The branch's name says which issue they serve. The graph alone could not tell you.</p>
+      <p><strong>2. The next commit.</strong> <code>HEAD</code> points to <code>8-no-composer</code>, so that pointer moves to the new commit. <code>main</code> stays at <code>31780ea</code>, and <code>origin/main</code> moves only when she next talks to origin.</p>
+      <p><strong>3. The fetch.</strong> It brought down Sam's commit, <code>9adf207</code>, and moved <code>origin/main</code> to it. Her own <code>main</code>, her branch and her files are as they were. (<code>origin/HEAD</code> is git's note of which branch is origin's <a href="https://git-scm.com/docs/git-remote">default</a>: here, <code>main</code>.) Notice what is missing: there is no <code>origin/8-no-composer</code>. She has not pushed the branch, so nobody else can see her work, and there is nothing to open a pull request from yet.</p>
+      <p><strong>4. The merge.</strong> <code>9adf207</code>, the tip of <code>main</code> on GitHub if nothing else lands first, and <code>5835314</code>, the tip of her branch: one parent from each line of work.</p>
+      <p>Check yours on three counts. Did you name commits, not <q>the last two</q>? Did you say that a pointer moves, rather than that the branch grows? Did you keep <code>main</code> and <code>origin/main</code> apart? They are different pointers, and after a fetch they often disagree.</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 12 minutes</p>
+    <p><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">Scott Chacon and Ben Straub, <cite>Pro Git</cite>, section 3.1: Branches in a Nutshell</a>. The clearest account of what this lesson compressed: snapshots, parents, branches as pointers and <code>HEAD</code>, drawn one commit at a time.</p>
+    <p>Bear in mind what it is. The book is published by Apress and hosted free on git's own website, and it is careful about how git works. Its setup advice has aged in places, and its examples call the first branch <code>master</code>, which git itself still does by default. This course says <code>main</code>.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Anything unclear? Ask. Run <code>git log --oneline --graph --all</code> in any repository you have, paste the output into the <a href="../tutor.html#loop">AI tutor</a>, and ask it to quiz you on what each line means, one question at a time, without answering for you. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>, and the commands are on the <a href="../reference/cheat-sheet.html">cheat sheet</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions, from memory. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-1",
+  "questions": [
+    {
+      "id": "l1-q1",
+      "prompt": "You edit two files, run git add on one of them, then git commit. What does the new commit hold?",
+      "options": ["The staged edit, not the other", "Both edits, since both files changed", "Neither edit until you push it", "Only the edit you left unstaged"],
+      "answer": 0,
+      "why": "A commit records the snapshot you set up in the staging area. The edit you did not add stays in your working tree until you stage it and commit again."
+    },
+    {
+      "id": "l1-q2",
+      "prompt": "HEAD points to the branch 12-slot-times, and you make a commit. What moves?",
+      "options": ["The main pointer, to the new commit", "Every branch pointer, to the new commit", "The 12-slot-times pointer, to the new commit", "No pointer until you push the commit"],
+      "answer": 2,
+      "why": "A branch is a movable pointer, and HEAD says which branch you are on. Committing moves that branch, and only that one, to the new commit."
+    },
+    {
+      "id": "l1-q3",
+      "prompt": "You run git fetch, and a teammate's new commit on main comes down. What has changed in your repository?",
+      "options": ["Your main has moved; origin/main has not", "origin/main has moved; your main has not", "Both have moved, and your files changed", "Nothing, until you run git status again"],
+      "answer": 1,
+      "why": "Fetch only downloads. It moves the remote-tracking branch origin/main to the new commit and leaves your own main and your files alone. A pull would also bring the commit into your branch."
+    },
+    {
+      "id": "l1-q4",
+      "prompt": "GitHub merges your pull request with a merge commit. How many parents does that commit have?",
+      "options": ["One: the last commit on your branch", "None: a merge starts a new history", "Three: main, your branch and the issue", "Two: main's tip and your branch's tip"],
+      "answer": 3,
+      "why": "A commit that results from a merge points to the commits it joined: the tip of main and the tip of your branch. That is how the history records where the issue's work came in."
+    },
+    {
+      "id": "l1-q5",
+      "prompt": "Your pull request says Closes #12, but it targets a branch called release, not the default branch. You merge it. What happens to issue #12?",
+      "options": ["It closes at the moment you merge", "It stays open: the keyword is ignored", "It is deleted along with the branch", "It closes once the checks are green"],
+      "answer": 1,
+      "why": "Closing keywords are read only when the pull request targets the repository's default branch. Into any other branch they are ignored, and merging has no effect on the issue."
+    },
+    {
+      "id": "l1-q6",
+      "prompt": "Why does this course give every issue its own branch, especially when an agent does the work?",
+      "options": ["Git cannot hold two changes per branch", "Checks run faster on very short branches", "The history then shows one issue's work", "GitHub refuses issues that have no branch"],
+      "answer": 2,
+      "why": "With one issue per branch, the branch's commits are that issue's work, the pull request links them to the issue, and the merge records when they were accepted. Give the work one agent session as well, and every record points at the same task: the history becomes part of the trace."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: what are the stages of the loop, what do a commit, a branch and HEAD each point to, and what is the difference between fetch and pull?</p>
+  </section>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals. The radio station, the choir and their repositories are invented; the commit graph in the exercise comes from a real run of git 2.52 in a throwaway repository.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="../index.html"><span>Back</span>Course home</a>
+    <a class="next" href="0002-issues-an-agent-can-act-on.html"><span>Lesson 2</span>Issues an agent can act on</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

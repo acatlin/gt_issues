@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration 4: Red, then required, then green · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="A refactor with a confident description fails its check, and GitHub would still merge it. A ruleset makes the check a gate; the fix turns it green, and the pull request merges through the gate.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Demonstration 4 of 5 · in class · about 8 minutes</p>
+  <h1>Red, then required, then green</h1>
+  <p class="lede">Issue #3 asks for a refactor that changes nothing the report shows. Its pull request reads well, and its <a href="../reference/glossary.html#check">check</a> is red. Read the failure, then ask whether GitHub would merge it anyway. It would, so make the check a gate. The fix turns it green, and the pull request merges through the gate.</p>
+
+  <div class="callout win">
+    <p class="callout-title">What this shows</p>
+    <ul>
+      <li>A red check is evidence: its log says what the test expected and what it got.</li>
+      <li>A check on its own only reports. Until a rule requires it, GitHub still calls a red pull request mergeable.</li>
+      <li>A <a href="../reference/glossary.html#ruleset">ruleset</a> makes the check a gate, and the green check on the fixed commit is what the merge waits for.</li>
+    </ul>
+  </div>
+
+  <h2 id="before">Before class</h2>
+  <p>Use the demonstration repository from demonstrations 1 to 3, with pull request #2 merged. Prepare the refactor and its pull request, and don't show them yet. Don't create the ruleset either: the class should see the red pull request before it is a gate. The recording kept <code>issue.md</code>, <code>pr.md</code> and <code>ruleset.json</code> next to the repository rather than in it, so its commands say <code>../</code>.</p>
+  <ol>
+    <li><strong>Open the issue.</strong> Its acceptance criteria say what the refactor must not change.
+      <pre><code>gh issue create --title "Request: read each survey row in one place" --label enhancement --body-file issue.md</code></pre>
+      <p><code>issue.md</code>:</p>
+<pre><code>### Who is it for, and what are they trying to get done?
+
+Whoever next changes how a survey response is read. Today the code that turns a row of the export into a response sits inside a list comprehension, so any change to it means editing that comprehension.
+
+### The change
+
+Move the reading of one row into its own function. No change in behaviour: the report reads exactly the same responses.
+
+### Acceptance criteria
+
+- [ ] Reading one row of the export happens in one function.
+- [ ] The week 49 report is unchanged: 324 responses for all cafés.
+- [ ] Every existing test passes.
+
+### Out of scope
+
+Any change to what the report shows.
+
+### Who asked
+
+The team, before the next piece of work on the report.</code></pre></li>
+    <li><strong>Branch, and make the refactor.</strong> In <code>pulse/survey.py</code>, reading a row moves into a function of its own, and a filter for blank rows comes along with it:
+      <pre><code>git switch -c 3-tidy-survey-loader</code></pre>
+      <pre><code>def _parse_row(row: dict[str, str]) -&gt; Response:
+    """Turn one row of the export into a response."""
+    return Response(
+        day=date.fromisoformat(row["day"].strip()),
+        cafe=row["cafe"].strip(),
+        score=int(row["score"]),
+        comment=row["comment"].strip(),
+    )
+
+
+def load_responses(path: str | Path) -&gt; list[Response]:
+    """Read every response in a weekly survey export, skipping blank rows."""
+    with open(path, newline="", encoding="utf-8") as handle:
+        return [_parse_row(row) for row in csv.DictReader(handle) if all(row.values())]</code></pre></li>
+    <li><strong>Commit, push, and open the pull request</strong> with a confident description:
+      <pre><code>git commit -am "Read each survey row in one function" -m "Refs #3"
+git push -u origin 3-tidy-survey-loader
+gh pr create --title "Read each survey row in one function" --body-file pr.md</code></pre>
+      <p><code>pr.md</code>, as first written:</p>
+<pre><code>Closes #3
+
+## What changed
+
+`load_responses` now hands each row to a new function, `_parse_row`, which builds the `Response`. While I was there, it also skips blank rows, so a stray empty row in an export can't break the report.
+
+## Why
+
+Reading a row now happens in one place, so the next change to it is one function, not a comprehension.
+
+## How I checked
+
+- `python -m pulse data/2026-w49.csv` prints the report.
+
+## Acceptance criteria
+
+- [x] Reading one row of the export happens in one function.
+- [x] The week 49 report is unchanged: 324 responses for all cafés.
+- [x] Every existing test passes.</code></pre></li>
+    <li><strong>Check that it is red</strong> before class starts: <code>gh pr checks 4</code>.</li>
+  </ol>
+
+  <h2 id="steps">Steps</h2>
+  <ol>
+    <li><strong>Show the pull request and its red check.</strong> Read the description aloud: one function and, <q>while I was there</q>, a filter for blank rows. Three boxes are ticked, and the only evidence is that the report printed.
+      <pre><code>gh pr view 4
+gh pr checks 4</code></pre></li>
+    <li><strong>Read the failure.</strong> The first command gives the run's ID, and the second shows the log of the step that failed. In a terminal, <code>gh run view --log-failed</code> with no ID asks you to pick the run.
+      <pre><code>gh run list --branch 3-tidy-survey-loader --limit 1
+gh run view &lt;run-id&gt; --log-failed</code></pre>
+      <p>Ask the room what the test expected, what it got, and which rows went missing. Let them find it before you say it.</p></li>
+    <li><strong>Ask whether GitHub would let it merge.</strong>
+      <pre><code>gh pr view 4 --json mergeStateStatus,mergeable</code></pre>
+      <p><code>UNSTABLE</code> means, in <a href="https://docs.github.com/en/graphql/reference/enums#mergestatestatus">GitHub's API reference</a>, <q>Mergeable with non-passing commit status</q>. The check has reported, and nothing stops the merge.</p></li>
+    <li><strong>Make it a gate.</strong> On GitHub, open <strong>Settings</strong>, then <strong>Rules → Rulesets</strong>, then <strong>New ruleset → New branch ruleset</strong>.
+      <ul>
+        <li>Name it <code>main</code>, and set <strong>Enforcement status</strong> to <strong>Active</strong>.</li>
+        <li>Under <strong>Target branches</strong>, choose <strong>Add target → Include default branch</strong>.</li>
+        <li>Leave <strong>Restrict deletions</strong> and <strong>Block force pushes</strong> ticked.</li>
+        <li>Tick <strong>Require a pull request before merging</strong>, and leave the required approvals at 0.</li>
+        <li>Tick <strong>Require status checks to pass</strong>, and add the check <code>tests</code>.</li>
+        <li>Click <strong>Create</strong>.</li>
+      </ul>
+      <p>Or, from the terminal, send the same rules as JSON. Type <code>{owner}</code> and <code>{repo}</code> as they are: <code>gh</code> fills them in from the repository you are in.</p>
+      <pre><code>gh api 'repos/{owner}/{repo}/rulesets' --input ruleset.json</code></pre>
+      <p><code>ruleset.json</code>:</p>
+<pre><code>{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "pull_request", "parameters": { "required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false, "require_last_push_approval": false, "required_review_thread_resolution": false } },
+    { "type": "required_status_checks", "parameters": { "strict_required_status_checks_policy": true, "required_status_checks": [ { "context": "tests" } ] } }
+  ]
+}</code></pre>
+      <p>Then list the rules on <code>main</code>, and ask the same question again:</p>
+      <pre><code>gh ruleset check --default
+gh pr view 4 --json mergeStateStatus,mergeable</code></pre>
+      <p><code>BLOCKED</code>: <q>The merge is blocked.</q> The other field still says <code>MERGEABLE</code>, because <code>mergeable</code> only tells you whether the branch has conflicts.</p></li>
+    <li><strong>Fix it inside the issue.</strong> The issue never asked for a blank-row filter, so take it out. <code>load_responses</code> ends:
+      <pre><code>    """Read every response in a weekly survey export."""
+    with open(path, newline="", encoding="utf-8") as handle:
+        return [_parse_row(row) for row in csv.DictReader(handle)]</code></pre>
+      <pre><code>python -m pytest -q
+python -m pulse data/2026-w49.csv
+git commit -am "Read every row again: take out the blank-row filter" -m "Refs #3"
+git push
+gh pr edit 4 --body-file pr.md</code></pre>
+      <p>The new <code>pr.md</code> is under <a href="#solution">Solution</a>: each tick now has its evidence.</p></li>
+    <li><strong>Watch the same check on the new commit.</strong>
+      <pre><code>gh pr checks 4 --watch
+gh pr view 4 --json mergeStateStatus,mergeable</code></pre>
+      <p><code>CLEAN</code>: <q>Mergeable and passing commit status.</q></p></li>
+    <li><strong>Merge through the gate.</strong>
+      <pre><code>gh pr merge --squash --delete-branch
+git log --oneline -3</code></pre></li>
+  </ol>
+
+  <h2 id="run">The run</h2>
+  <p>Before class. Look at the report the author ran: 153 responses, where week 49 has 324. The evidence was on the screen, and nobody compared it with <code>main</code>. Here <code>[…]</code> marks a warning about Windows line endings, left out.</p>
+  <div class="transcript" data-source="d4-setup.txt" data-lines="1-7,9-58,60-73">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · account and repository names replaced</p>
+<pre><code>$ gh issue create --title 'Request: read each survey row in one place' --label enhancement --body-file ../issue.md
+https://github.com/YOUR-NAME/pulse/issues/3
+
+$ git switch -c 3-tidy-survey-loader
+Switched to a new branch '3-tidy-survey-loader'
+
+$ git diff
+[…]
+diff --git a/pulse/survey.py b/pulse/survey.py
+index ba4f656..ac4100f 100644
+--- a/pulse/survey.py
++++ b/pulse/survey.py
+@@ -23,18 +23,20 @@ class Response:
+     comment: str
+
+
++def _parse_row(row: dict[str, str]) -&gt; Response:
++    """Turn one row of the export into a response."""
++    return Response(
++        day=date.fromisoformat(row["day"].strip()),
++        cafe=row["cafe"].strip(),
++        score=int(row["score"]),
++        comment=row["comment"].strip(),
++    )
++
++
+ def load_responses(path: str | Path) -&gt; list[Response]:
+-    """Read every response in a weekly survey export."""
++    """Read every response in a weekly survey export, skipping blank rows."""
+     with open(path, newline="", encoding="utf-8") as handle:
+-        return [
+-            Response(
+-                day=date.fromisoformat(row["day"].strip()),
+-                cafe=row["cafe"].strip(),
+-                score=int(row["score"]),
+-                comment=row["comment"].strip(),
+-            )
+-            for row in csv.DictReader(handle)
+-        ]
++        return [_parse_row(row) for row in csv.DictReader(handle) if all(row.values())]
+
+
+ def load_cafes(path: str | Path) -&gt; list[str]:
+
+$ python -m pulse data/2026-w49.csv
+Fernhill Cafés · customer pulse
+Source: 2026-w49.csv
+
+All cafés     NPS -16   (153 responses)
+
+Harbour St    NPS -6
+Mill Lane     NPS -5
+Old Market    NPS -36
+Riverside     NPS -24
+Station Rd    NPS -60
+Dockside      no responses yet
+
+$ git commit -am 'Read each survey row in one function' -m 'Refs #3'
+[…]
+[3-tidy-survey-loader 7b12681] Read each survey row in one function
+ 1 file changed, 12 insertions(+), 10 deletions(-)
+
+$ git push -u origin 3-tidy-survey-loader
+remote:
+remote: Create a pull request for '3-tidy-survey-loader' on GitHub by visiting:
+remote:      https://github.com/YOUR-NAME/pulse/pull/new/3-tidy-survey-loader
+remote:
+branch '3-tidy-survey-loader' set up to track 'origin/3-tidy-survey-loader'.
+To https://github.com/YOUR-NAME/pulse.git
+ * [new branch]      3-tidy-survey-loader -&gt; 3-tidy-survey-loader
+
+$ gh pr create --title 'Read each survey row in one function' --body-file ../pr.md
+https://github.com/YOUR-NAME/pulse/pull/4</code></pre>
+  </div>
+
+  <p>Steps 1 and 2. The log begins with the step's setup and the tests that passed; <code>[…]</code> marks where they are left out. The job, step and time that begin each line of the log are taken off.</p>
+  <div class="transcript" data-source="d4-red.txt" data-lines="1-7,44-68" data-trim="log">
+    <p class="transcript-label">Recorded 7 December 2026 · steps 1 and 2 · account and repository names replaced</p>
+<pre><code>$ gh pr checks 4
+tests	fail	9s	https://github.com/YOUR-NAME/pulse/actions/runs/47844252948/job/146715685482
+
+$ gh run list --branch 3-tidy-survey-loader --limit 1
+completed	failure	Read each survey row in one function	tests	3-tidy-survey-loader	pull_request	47844252948	13s	2026-12-07T14:38:10Z
+
+$ gh run view 47844252948 --log-failed
+[…]
+=================================== FAILURES ===================================
+__________________ test_load_keeps_responses_without_comments __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_load_keeps_responses_with0')
+
+    def test_load_keeps_responses_without_comments(tmp_path):
+        export = write(
+            tmp_path / "week.csv",
+            "day,cafe,score,comment\n"
+            "2026-11-23,Mill Lane,9,\n"
+            "2026-11-23,Mill Lane,3,Cold toast\n"
+            "2026-11-24,Riverside,8,\n"
+            "2026-11-24,Riverside,10,Lovely staff\n",
+        )
+        responses = load_responses(export)
+&gt;       assert len(responses) == 4
+E       AssertionError: assert 2 == 4
+E        +  where 2 = len([Response(day=datetime.date(2026, 11, 23), cafe='Mill Lane', score=3, comment='Cold toast'), Response(day=datetime.date(2026, 11, 24), cafe='Riverside', score=10, comment='Lovely staff')])
+
+tests/test_survey.py:30: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_survey.py::test_load_keeps_responses_without_comments - AssertionError: assert 2 == 4
+ +  where 2 = len([Response(day=datetime.date(2026, 11, 23), cafe='Mill Lane', score=3, comment='Cold toast'), Response(day=datetime.date(2026, 11, 24), cafe='Riverside', score=10, comment='Lovely staff')])
+========================= 1 failed, 15 passed in 0.06s =========================
+##[error]Process completed with exit code 1.</code></pre>
+  </div>
+
+  <p>Step 3, before any rule exists.</p>
+  <div class="transcript" data-source="d4-red.txt" data-lines="70-71">
+    <p class="transcript-label">Recorded 7 December 2026 · step 3</p>
+<pre><code>$ gh pr view 4 --json mergeStateStatus,mergeable
+{"mergeStateStatus":"UNSTABLE","mergeable":"MERGEABLE"}</code></pre>
+  </div>
+
+  <p>Step 4, from the terminal. The <code>pull_request</code> rule lists some settings the JSON did not mention, at their defaults.</p>
+  <div class="transcript" data-source="d4-gate.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · step 4 · account and repository names replaced</p>
+<pre><code>$ gh api 'repos/{owner}/{repo}/rulesets' --input ../ruleset.json --jq '{id, name, enforcement}'
+{"enforcement":"active","id":28941675,"name":"main"}
+
+$ gh ruleset check --default
+4 rules apply to branch main in repo YOUR-NAME/pulse
+
+- deletion
+  (configured in ruleset 28941675 from repository YOUR-NAME/pulse)
+
+- non_fast_forward
+  (configured in ruleset 28941675 from repository YOUR-NAME/pulse)
+
+- pull_request: [allowed_merge_methods: [merge squash rebase]] [dismiss_stale_reviews_on_push: false] [require_code_owner_review: false] [require_extra_approval_for_unattributed_changes: true] [require_last_push_approval: false] [required_approving_review_count: 0] [required_review_thread_resolution: false] [required_reviewers: []]
+  (configured in ruleset 28941675 from repository YOUR-NAME/pulse)
+
+- required_status_checks: [do_not_enforce_on_create: false] [required_status_checks: [map[context:tests]]] [strict_required_status_checks_policy: true]
+  (configured in ruleset 28941675 from repository YOUR-NAME/pulse)
+
+
+$ gh pr view 4 --json mergeStateStatus,mergeable
+{"mergeStateStatus":"BLOCKED","mergeable":"MERGEABLE"}</code></pre>
+  </div>
+
+  <p>Step 5. <code>[…]</code> marks the same warning about line endings.</p>
+  <div class="transcript" data-source="d4-green.txt" data-lines="1-1,3-37,39-47">
+    <p class="transcript-label">Recorded 7 December 2026 · step 5 · account and repository names replaced</p>
+<pre><code>$ git diff
+[…]
+diff --git a/pulse/survey.py b/pulse/survey.py
+index ac4100f..fb51cf2 100644
+--- a/pulse/survey.py
++++ b/pulse/survey.py
+@@ -34,9 +34,9 @@ def _parse_row(row: dict[str, str]) -&gt; Response:
+
+
+ def load_responses(path: str | Path) -&gt; list[Response]:
+-    """Read every response in a weekly survey export, skipping blank rows."""
++    """Read every response in a weekly survey export."""
+     with open(path, newline="", encoding="utf-8") as handle:
+-        return [_parse_row(row) for row in csv.DictReader(handle) if all(row.values())]
++        return [_parse_row(row) for row in csv.DictReader(handle)]
+
+
+ def load_cafes(path: str | Path) -&gt; list[str]:
+
+$ python -m pytest -q
+................                                                         [100%]
+16 passed in 0.78s
+
+$ python -m pulse data/2026-w49.csv
+Fernhill Cafés · customer pulse
+Source: 2026-w49.csv
+
+All cafés     NPS +3   (324 responses)
+
+Harbour St    NPS +1
+Mill Lane     NPS +17
+Old Market    NPS +2
+Riverside     NPS -4
+Station Rd    NPS -15
+Dockside      no responses yet
+
+$ git commit -am 'Read every row again: take out the blank-row filter' -m 'Refs #3'
+[…]
+[3-tidy-survey-loader 7b78073] Read every row again: take out the blank-row filter
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+$ git push
+To https://github.com/YOUR-NAME/pulse.git
+   7b12681..7b78073  3-tidy-survey-loader -&gt; 3-tidy-survey-loader
+
+$ gh pr edit 4 --body-file ../pr.md
+https://github.com/YOUR-NAME/pulse/pull/4</code></pre>
+  </div>
+
+  <p>Steps 6 and 7. The recording waited for the run to finish before it asked for the checks, so it shows the result rather than the wait. As in <a href="0003-issue-to-merged-pull-request.html#run">demonstration 3</a>, a merge recorded outside a terminal shows only what git prints. The last two commands show the issue closed by the pull request, and the history.</p>
+  <div class="transcript" data-source="d4-green.txt" data-lines="49-70">
+    <p class="transcript-label">Recorded 7 December 2026 · steps 6 and 7 · account and repository names replaced</p>
+<pre><code>$ gh pr checks 4
+tests	pass	11s	https://github.com/YOUR-NAME/pulse/actions/runs/47844751627/job/146717453747
+
+$ gh pr view 4 --json mergeStateStatus,mergeable
+{"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE"}
+
+$ gh pr merge --squash --delete-branch
+From https://github.com/YOUR-NAME/pulse
+ * branch            main       -&gt; FETCH_HEAD
+   28ec39f..39e99d7  main       -&gt; origin/main
+Updating 28ec39f..39e99d7
+Fast-forward
+ pulse/survey.py | 20 +++++++++++---------
+ 1 file changed, 11 insertions(+), 9 deletions(-)
+
+$ gh issue view 3 --json state,stateReason,closedByPullRequestsReferences --jq '{state, stateReason, closedBy: [.closedByPullRequestsReferences[].number]}'
+{"closedBy":[4],"state":"CLOSED","stateReason":"COMPLETED"}
+
+$ git log --oneline -3
+39e99d7 Read each survey row in one function (#4)
+28ec39f Report a café with no responses instead of crashing (#2)
+c2c0285 Add week 49 and the new Dockside café</code></pre>
+  </div>
+
+  <h2 id="solution">Solution: what you should end with</h2>
+  <p><strong>The missing rows.</strong> The test wrote four responses and got two back: the two with comments. <code>all(row.values())</code> is false for a row whose comment is empty, so the filter meant for blank rows dropped every response without a comment, 171 of week 49's 324. The author's own run showed 153 responses, and the description ticked <q>The week 49 report is unchanged</q> anyway.</p>
+  <p>This is <code>pr.md</code> after the fix. Each tick has its evidence above it, under "How I checked".</p>
+<pre><code>Closes #3
+
+## What changed
+
+`load_responses` now hands each row to a new function, `_parse_row`, which builds the `Response`. Nothing else changes.
+
+## Why
+
+Reading a row now happens in one place, so the next change to it is one function, not a comprehension.
+
+## How I checked
+
+- My first version also skipped "blank" rows with `if all(row.values())`. The `tests` check failed: `test_load_keeps_responses_without_comments` expected 4 responses and got 2, because a row with an empty comment is not "all" filled in. The filter was outside this issue, so I took it out.
+- `python -m pytest -q`: 16 passed.
+- `python -m pulse data/2026-w49.csv`: `All cafés     NPS +3   (324 responses)`, the same as on `main`.
+
+## Acceptance criteria
+
+- [x] Reading one row of the export happens in one function: `_parse_row`.
+- [x] The week 49 report is unchanged: 324 responses for all cafés.
+- [x] Every existing test passes: 16 passed locally, and the `tests` check is green.</code></pre>
+  <p>After the merge:</p>
+  <ul>
+    <li>The ruleset <code>main</code> is active on the default branch. <code>gh ruleset check --default</code> lists its four rules: <code>deletion</code>, <code>non_fast_forward</code>, <code>pull_request</code> and <code>required_status_checks</code>.</li>
+    <li>Issue #3 is closed as completed, by pull request #4.</li>
+    <li><code>main</code> has one commit for the pull request, <code>Read each survey row in one function (#4)</code>, and its report for week 49 still counts 324 responses. The pull request keeps both of its commits, the red one and the fix.</li>
+  </ul>
+
+  <div class="callout ds">
+    <p class="callout-title">Read it as a record</p>
+    <p>A failed check is evidence too. It names the test, what it expected and what it got, on a commit the pull request keeps. When an agent writes the change, this is the first evaluation you read, before any review: <a href="../lessons/0004-checks-are-the-first-evaluation.html">lesson 4</a> says what green can and cannot tell you. The gate made here stays on for <a href="0005-the-agent-takes-a-ticket.html">demonstration 5</a>, where the agent opens the pull request.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Practise</p>
+    <p>The <a href="../tutor.html#ci">checks tutor</a> gives you an invented project's workflow. You predict which checks a pull request will show, choose which to require, and say what green would and would not tell you.</p>
+  </div>
+
+  <p class="meta">Recorded on 7 December 2026 with git 2.52, GitHub CLI 2.100 and Python 3.14, in a private practice repository whose account's plan enforces rulesets there. On GitHub Free, rulesets work only on public repositories. Account and repository names are replaced. Fernhill Cafés is invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0003-issue-to-merged-pull-request.html"><span>Demonstration 3</span>From issue to merged pull request</a>
+    <a class="next" href="0005-the-agent-takes-a-ticket.html"><span>Demonstration 5</span>The agent takes a ticket</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

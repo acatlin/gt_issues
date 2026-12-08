@@ -1,0 +1,52 @@
+name: Bug report
+description: pulse crashes or gives a wrong answer.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write this for someone who was not in the conversation: a teammate, or a coding agent. They should be able to reproduce the problem, fix it, and prove the fix from this issue alone.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw. Paste the command you ran and the output or the error.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      description: The correct behaviour, as precisely as you can state it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. python -m pulse data/2026-w48.csv
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements. Each one should be provable by a test or a command.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What the fix must not change, so that nobody (human or agent) "improves" it by accident.
+  - type: textarea
+    id: source
+    attributes:
+      label: Who reported it
+      description: Who told you, when, and in what words. Quote or link the message.

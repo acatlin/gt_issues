@@ -1,0 +1,42 @@
+name: Change request
+description: Something a customer wants pulse to do that it does not do yet.
+title: "Request: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write this for someone who was not in the conversation: a teammate, or a coding agent. Say who it is for and what they are trying to get done before you say what to build.
+  - type: textarea
+    id: who
+    attributes:
+      label: Who is it for, and what are they trying to get done?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: What pulse should do differently. Include an example of the output if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements. Each one should be provable by a test or a command.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately does not include, so that nobody (human or agent) builds it by accident.
+  - type: textarea
+    id: source
+    attributes:
+      label: Who asked
+      description: Who asked, when, and in what words. Quote or link the message.

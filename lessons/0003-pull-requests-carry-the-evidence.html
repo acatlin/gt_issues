@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: Pull requests carry the evidence · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="How to read a pull request: the base and head branches, the tabs, closing keywords and the default-branch rule, the difference between a claim and evidence, the three kinds of review, and the three ways to merge. With an exercise in checking a body's claims against its diff.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li class="past"></li><li class="past"></li><li aria-current="step"></li><li></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 3 of 6 · about 14 minutes</p>
+  <h1>Pull requests carry the evidence</h1>
+  <p class="lede">An issue says what was asked. A pull request says what was done, and it should carry the evidence that it was done. When an agent wrote the change and you were not watching, that evidence is most of what you have to judge it by.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Read a <a href="../reference/glossary.html#pull-request">pull request</a> as a reviewer does, and <strong>check each claim in its body against the diff and the checks</strong>.</p>
+  </div>
+
+  <h2 id="anatomy">A proposal, from one branch into another</h2>
+  <p>GitHub's definition is short: <q><a href="https://docs.github.com/en/pull-requests/reference/pull-requests">Pull requests are proposals to merge code changes into a project.</a></q> A proposal always joins two <a href="../reference/glossary.html#branch">branches</a>. When you open one, you pick the <strong>base</strong>, the branch where you want your changes to go, and the branch where you made them, which the form calls the compare branch (<a href="https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request">Creating a pull request</a>). Elsewhere GitHub calls it the <strong>head</strong> branch, and <code>gh pr create</code> takes it as <code>--head</code>. In this course the base is almost always <code>main</code>, and the head is the branch you cut for one issue.</p>
+  <p>Every pull request page has the same tabs, and each answers a different question.</p>
+  <ul>
+    <li><strong>Conversation</strong> <q>shows the description, timeline, comments, and reviews</q>. The description, or body, is where the author says what was done.</li>
+    <li><strong>Commits</strong> <q>shows how the pull request branch changed over time</q>.</li>
+    <li><strong>Checks</strong> <q>shows automated tests, builds, and other validations</q>.</li>
+    <li><strong>Files changed</strong> <q>shows the diff that reviewers use to understand the proposed changes</q>.</li>
+  </ul>
+  <p>Read them as two kinds of record. The body is what the author claims. The commits, the checks and the <a href="../reference/glossary.html#diff">diff</a> are what you can test those claims against. A review is the comparison.<span class="snref"></span><span class="sidenote">The four quotations are from GitHub's <a href="https://docs.github.com/en/pull-requests/reference/pull-requests">Pull requests</a> reference. It lists a fifth tab, Findings, for automated code review results such as code scanning alerts. Separately, the merge status, in the page header and in the merge box, lists whatever still blocks merging.</span></p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 248" role="img" aria-label="At the top, the head branch, 31-age-category, asks to merge into the base branch, main. Below, the pull request's tabs in two groups. On the left, what the author says: the Conversation tab, holding the body with its parts Closes #31, What changed, How I checked and Acceptance criteria, plus comments and reviews. On the right, what you can check it against: the Commits tab, how the branch changed over time; the Checks tab, what ran and whether it passed; and the Files changed tab, the diff, what really changed. A two-headed arrow labelled compare joins the two groups.">
+      <defs>
+        <marker id="l3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+        <marker id="l3-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path class="arrowhead-accent" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <rect class="m-branch" x="1" y="4" width="178" height="34" rx="6"/>
+      <text x="90" y="26" text-anchor="middle">head: 31-age-category</text>
+      <path class="line" d="M179 21H317" marker-end="url(#l3-arrow)"/>
+      <text class="t-small" x="248" y="35" text-anchor="middle">asks to merge into</text>
+      <rect class="m-merge" x="319" y="4" width="160" height="34" rx="6"/>
+      <text x="399" y="26" text-anchor="middle">base: main</text>
+      <text class="t-small" x="95" y="62" text-anchor="middle">what the author says</text>
+      <text class="t-small" x="368" y="62" text-anchor="middle">what you can check it against</text>
+      <rect class="m-pr" x="1" y="72" width="188" height="170" rx="6"/>
+      <text class="t-strong" x="95" y="96" text-anchor="middle">Conversation</text>
+      <text x="95" y="124" text-anchor="middle">Closes #31</text>
+      <text x="95" y="148" text-anchor="middle">What changed</text>
+      <text x="95" y="172" text-anchor="middle">How I checked</text>
+      <text x="95" y="196" text-anchor="middle">Acceptance criteria</text>
+      <text class="t-small" x="95" y="226" text-anchor="middle">plus comments and reviews</text>
+      <path class="line-accent" d="M195 157H251" marker-start="url(#l3-arrow-accent)" marker-end="url(#l3-arrow-accent)"/>
+      <text class="t-accent" x="223" y="146" text-anchor="middle">compare</text>
+      <rect class="m-branch" x="257" y="72" width="222" height="50" rx="6"/>
+      <text class="t-strong" x="368" y="93" text-anchor="middle">Commits</text>
+      <text class="t-small" x="368" y="111" text-anchor="middle">how the branch changed over time</text>
+      <rect class="m-checks" x="257" y="132" width="222" height="50" rx="6"/>
+      <text class="t-strong" x="368" y="153" text-anchor="middle">Checks</text>
+      <text class="t-small" x="368" y="171" text-anchor="middle">what ran, and whether it passed</text>
+      <rect class="box" x="257" y="192" width="222" height="50" rx="6"/>
+      <text class="t-strong" x="368" y="213" text-anchor="middle">Files changed</text>
+      <text class="t-small" x="368" y="231" text-anchor="middle">the diff: what really changed</text>
+    </svg>
+    <figcaption>A pull request as a reviewer reads it. The tab names are GitHub's; the grouping, the example branch and the drawing are ours.</figcaption>
+  </figure>
+
+  <h2 id="closing">Closing keywords, and the default-branch rule</h2>
+  <p>Write <code>Closes #31</code> in the body and the pull request is linked to issue 31. Merge it, and the issue closes itself: <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">When you merge a linked pull request into the default branch of a repository, its linked issue is automatically closed.</a></q> Nine <a href="../reference/glossary.html#closing-keyword">closing keywords</a> work: close, closes, closed, fix, fixes, fixed, resolve, resolves and resolved, in capitals or not, with or without a colon.</p>
+  <p>Notice the words <q>default branch</q>. The keywords are read only when the pull request targets the repository's <a href="../reference/glossary.html#default-branch">default branch</a>. If it targets any other branch, the same page says, <q>these keywords are ignored, no links are created, and merging the PR has no effect on the issues.</q> A pull request into a branch called <code>release</code> closes nothing, however it is worded. Check the base before you trust the link.</p>
+  <p>The link is what joins this course's two records: the <a href="../reference/glossary.html#issue">issue</a>, which says what was asked, and the pull request, which shows what was done. The course's one argument puts the whole loop in a sentence: the issue is the spec, the pull request is the evidence, the checks are the first evaluation, and the history is the trace. This lesson is the second part.</p>
+
+  <h2 id="evidence">A claim is not evidence</h2>
+  <p>The pull request template in the course kit asks for four things under the closing keyword: <em>What changed</em>, <em>Why</em>, <em>How I checked</em>, and the issue's <a href="../reference/glossary.html#acceptance-criteria">acceptance criteria</a> as boxes to tick. Its instruction for the boxes is the rule for the whole body: tick each one <q>only when you have evidence: a test, a command you ran, or a check.</q></p>
+  <p><em>How I checked</em> is where a claim becomes evidence, or fails to. Anthropic's guide to Claude Code says to ask for <q><a href="https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run">the command it ran and its output, or the screenshot. <q>All tests pass</q> on its own tells you very little</a></q>. The same paragraph adds that for a session you weren’t watching, the output is <q>the only evidence you have</q>.</p>
+  <p>So evidence names the command, shows what it printed, and says which criterion it bears on. A line such as <q>Ran <code>python -m pytest</code>: 14 passed in 0.12s</q> can still be wrong, but you can read it and rerun it. <q>All tests pass</q> gives you nothing to rerun. Matt Pocock's <code>pr</code> skill makes the same demand: a body should carry <q><a href="https://github.com/mattpocock/skills/blob/b2fb441/README.md">before/after evidence that it works</a></q>.</p>
+  <p>Two limits remain, and the exercise below turns on both. Passing tests show only that the tests that exist pass; whether any test covers a criterion is a question for the diff, and <a href="0004-checks-are-the-first-evaluation.html">lesson 4</a> comes back to it. And the author wrote the claims as well as the change. When the author is an <a href="../reference/glossary.html#agent">agent</a>, read the body as its report on its own work, not as a verdict.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>A pull request is the methods and results of a change. The body states the result, <em>How I checked</em> is the method, and the diff and the checks are the data. <q>All tests pass</q> is a results section that says the model performs well, with no metric, no split and no code: you would send it back. The analogy breaks in your favour. A reader of a paper can rarely rerun the study. You can rerun a pull request: <code>gh pr checkout 32</code> puts its branch on your machine, and its tests are one command away.</p>
+  </div>
+
+  <h2 id="review">Review, then merge</h2>
+  <p>A <a href="../reference/glossary.html#review">review</a> comes in three kinds (<a href="https://docs.github.com/en/pull-requests/reference/pull-request-reviews">Pull request reviews</a>):</p>
+  <ul>
+    <li><strong>Comment</strong>: <q>Leaves general feedback without explicitly approving or requesting changes.</q></li>
+    <li><strong>Approve</strong>: <q>Signals that the changes are ready to merge.</q></li>
+    <li><strong>Request changes</strong>: <q>Flags feedback that the author should address before merging.</q></li>
+  </ul>
+  <p>Two rules shape what you can do when you work alone with an agent (<a href="https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request">Reviewing proposed changes</a>). First, <q>Pull request authors cannot approve their own pull requests.</q> When Claude Code opens a pull request with your <a href="../reference/glossary.html#gh">gh</a> login, your account opened it, so you are its author and cannot approve it. You can still write your review as comments, and the decision is yours when you merge. Second, <q>The Request changes option is purely informational and will not prevent merging unless a ruleset or classic branch protection rule is configured</q> to require a pull request. Until a <a href="../reference/glossary.html#ruleset">ruleset</a> says otherwise, a review is advice.</p>
+  <p>Then merge. GitHub offers three methods (<a href="https://docs.github.com/en/pull-requests/reference/pull-request-merges">Pull request merges</a>). A merge commit <q>Preserves every commit from the pull request branch and adds an explicit merge point.</q> Rebase and merge <q>Adds each commit onto the base branch without a merge commit, for a linear history.</q> Squash and merge <q>Combines all commits in the pull request into a single commit on the base branch.</q></p>
+  <p>This course squashes. An agent's branch fills with small steps: a test, a fix, a fix to the fix. A <a href="../reference/glossary.html#squash-merge">squash merge</a> turns them into one commit on <code>main</code> per pull request, and so one per issue. Read from the top, the history becomes a list of finished tasks. GitHub's one caution fits the habit: squash merging <q>works best for short-lived branches</q>. So delete the branch once it is merged, and start the next issue on a new one. <code>gh pr merge --squash --delete-branch</code> does both.</p>
+
+  <div class="reveal" id="l3-claims" data-min-chars="150">
+    <p class="reveal-title">Your turn: check the claims</p>
+    <p>An invented case. A running club publishes its race results as a CSV file. Issue #31 has three acceptance criteria:</p>
+    <ol>
+      <li>The export has an <code>age_category</code> column, after <code>name</code>.</li>
+      <li>Runners are in order of finish time, fastest first.</li>
+      <li>Runners with no finish time come last.</li>
+    </ol>
+    <p>In the club's data, a runner who did not finish has an empty finish time. An agent opened pull request #32 into <code>main</code>. Here is its body:</p>
+    <pre><code>Closes #31
+
+## What changed
+Added the age category to the export and sorted runners by
+finish time. Runners with no time now go to the bottom.
+
+## How I checked
+All tests pass. Added a test for the new column and the order.
+
+## Acceptance criteria
+- [x] age_category column after name
+- [x] sorted by finish time, fastest first
+- [x] runners with no finish time come last</code></pre>
+    <p>And here is the whole diff:</p>
+    <pre><code>--- a/results/export.py
++++ b/results/export.py
+@@ -1,10 +1,10 @@
+ import csv
+
+-FIELDS = ["name", "finish_time"]
++FIELDS = ["name", "age_category", "finish_time"]
+
+
+ def write_results(rows, out):
+     writer = csv.DictWriter(out, FIELDS, extrasaction="ignore")
+     writer.writeheader()
+-    for row in rows:
++    for row in sorted(rows, key=lambda r: r["finish_time"]):
+         writer.writerow(row)
+--- a/tests/test_export.py
++++ b/tests/test_export.py
+@@ -8,3 +8,14 @@ def test_one_line_per_runner():
+     out = io.StringIO()
+     write_results(rows, out)
+     assert len(out.getvalue().splitlines()) == 2
++
++
++def test_category_column_and_time_order():
++    rows = [
++        dict(name="Ola", age_category="SW", finish_time="00:24:10"),
++        dict(name="Ben", age_category="SM", finish_time="00:19:02"),
++    ]
++    out = io.StringIO()
++    write_results(rows, out)
++    lines = out.getvalue().splitlines()
++    assert lines[1:] == ["Ben,SM,00:19:02", "Ola,SW,00:24:10"]</code></pre>
+    <p>Before you read on, take the body one claim at a time. For each, say whether the diff supports it, contradicts it, or leaves it unproven, and point to the line. Then write the review you would send.</p>
+    <label for="l3-answer">Your verdict on each claim, and your review</label>
+    <textarea id="l3-answer" rows="8"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few sentences. Producing an answer first is what makes the worked one stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong><code>Closes #31</code>: fine, and it raises the stakes.</strong> The base is <code>main</code>, the default branch, so merging will close the issue. Everything below has to hold first.</p>
+      <p><strong>Criterion 1: supported for the rows.</strong> <code>FIELDS</code> gains <code>age_category</code> after <code>name</code>, and the new test expects it in every row. No test reads the header line, so that part rests on the code alone.</p>
+      <p><strong>Criterion 2: supported.</strong> The loop now runs over the rows sorted by <code>finish_time</code>, and the test puts Ben's 00:19:02 before Ola's 00:24:10. Sorting the times as text works only because they are zero-padded: 00:19:02, never 0:19:02.</p>
+      <p><strong>Criterion 3, and <q>Runners with no time now go to the bottom</q>: contradicted.</strong> Nothing in the diff treats an empty time differently, and an empty string sorts before every time. We ran it: a runner with no time comes straight after the header, at the top. The third tick is false.</p>
+      <p><strong><q>All tests pass</q>: true, and beside the point.</strong> We ran that too: 2 passed. Neither test has a runner without a time, so the green says nothing about criterion 3, and the body gives no command or output to check.</p>
+      <p><strong>The review</strong> does not approve. Send it as a comment, since the pull request is yours: it quotes criterion 3, names the case that breaks it, and asks for two things: a test with three runners, one of them with an empty time, expected on the last line; and a <em>How I checked</em> that shows the command and what it printed.</p>
+      <p>Check yours. Did you match every tick to a line of the diff, and not to the body? Did you notice that a true <q>All tests pass</q> still left a criterion unproven? Does your review say what evidence would settle it? If you accepted any tick without finding its line, look again.</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 4 minutes</p>
+    <p><a href="https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run">Anthropic, <cite>Best practices for Claude Code</cite>, the section <q>Give Claude a check to run</q></a>. Why an agent needs something that comes back pass or fail, four ways to make it check its work, and the paragraph on evidence quoted above.</p>
+    <p>This is Anthropic's documentation for its own product, written to help you get better results from it. It is practical advice from the people who build the tool, not a study. Its standard for evidence holds for any author, human or agent.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Anything unclear? Ask. Paste a pull request's body and its diff into the <a href="../tutor.html#pull-requests">AI tutor</a> and say: <q>Take me through the claims one at a time, and ask me which line of the diff supports each. Do not tell me.</q> The terms on this page are in the <a href="../reference/glossary.html">glossary</a>, and the commands are on the <a href="../reference/cheat-sheet.html">cheat sheet</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions, from memory. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-3",
+  "questions": [
+    {
+      "id": "l3-q1",
+      "prompt": "Pull request #18 says 'Fixes #12' in its body. Its base is a branch called release, not the default branch. What happens to issue #12 when #18 merges?",
+      "options": ["It closes as completed", "It stays open, unlinked", "It closes, not planned", "It closes on release"],
+      "answer": 1,
+      "why": "Closing keywords are read only when the pull request targets the default branch. Into any other branch they are ignored: no link is made, and merging has no effect on the issue."
+    },
+    {
+      "id": "l3-q2",
+      "prompt": "A pull request's body claims 'runners with no time now go last'. Where do you look first to test that claim?",
+      "options": ["The diff in the Files changed tab", "The body text in the Conversation tab", "The commit list in the Commits tab", "The green ticks in the Checks tab"],
+      "answer": 0,
+      "why": "The body is the claim, so it cannot be its own evidence, and green ticks show only that the tests that exist pass. The diff shows what the change does, and whether any test covers that case."
+    },
+    {
+      "id": "l3-q3",
+      "prompt": "Which line under 'How I checked' gives a reviewer the most to go on?",
+      "options": ["All of the tests pass now", "Checked it and it works fine", "Tests are green on my laptop", "Ran pytest: 14 passed in 0.12s"],
+      "answer": 3,
+      "why": "It names the command and what it printed, so you can read it and rerun it. Anthropic's advice for Claude Code is to ask for the command and its output, because 'All tests pass' on its own tells you very little."
+    },
+    {
+      "id": "l3-q4",
+      "prompt": "A reviewer chose Request changes. The repository has no ruleset and no branch protection. What can happen next?",
+      "options": ["It cannot be merged yet", "It is closed by GitHub", "It can still be merged", "It goes back to draft"],
+      "answer": 2,
+      "why": "Request changes is purely informational unless a ruleset or a branch protection rule requires a pull request. Until then it is advice, and anyone with write access can still merge."
+    },
+    {
+      "id": "l3-q5",
+      "prompt": "Claude Code opened a pull request in your repository using your gh login. What can you do on GitHub?",
+      "options": ["Approve it, then merge it", "Comment on it, then merge", "Have Claude approve it instead", "Approve it with a comment"],
+      "answer": 1,
+      "why": "Your account opened the pull request, so you are its author, and authors cannot approve their own pull requests. You can comment, and as the owner you can still merge."
+    },
+    {
+      "id": "l3-q6",
+      "prompt": "Why does this course use Squash and merge?",
+      "options": ["It keeps each small commit on main", "It lets authors approve their own work", "It runs the required checks once more", "Main gets one commit per pull request"],
+      "answer": 3,
+      "why": "Squash and merge combines all of a pull request's commits into a single commit on the base branch. One commit per pull request, and one pull request per issue, makes the history of main a list of finished tasks."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: when does a closing keyword close an issue, what turns a line under How I checked into evidence, and what are the three kinds of review?</p>
+  </section>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals. The running club, its results and its pull request are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0002-issues-an-agent-can-act-on.html"><span>Lesson 2</span>Issues an agent can act on</a>
+    <a class="next" href="0004-checks-are-the-first-evaluation.html"><span>Lesson 4</span>Checks are the first evaluation</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

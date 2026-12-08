@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration 2: A customer's message becomes an issue · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="A café manager's email about a missing report becomes a reproducible bug report with acceptance criteria, step by step, with the issue as written and the transcript of a real run.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Demonstration 2 of 5 · in class · about 6 minutes</p>
+  <h1>A customer's message becomes an issue</h1>
+  <p class="lede">Dockside, Fernhill's newest café, opened on Saturday. On Monday its manager writes to ask why the weekly report never came. We reproduce what she describes, sort what is known from what is guessed, and write an <a href="../reference/glossary.html#issue">issue</a> that a teammate or an agent could act on without asking her anything.</p>
+
+  <div class="callout win">
+    <p class="callout-title">What this shows</p>
+    <ul>
+      <li>Reproduce before you write: the issue quotes what you saw, not what you were told.</li>
+      <li><a href="../reference/glossary.html#acceptance-criteria">Acceptance criteria</a> that can each be checked by running something, including the boundary and "nothing else changes".</li>
+      <li>An out-of-scope line that stops a well-meaning person, or agent, from "improving" something nobody asked about.</li>
+    </ul>
+  </div>
+
+  <h2 id="message">The message</h2>
+  <blockquote>
+    <p><strong>From:</strong> Ines, manager, Dockside · <strong>Monday 7 December, 08:12</strong> · <strong>Subject:</strong> No report this morning?</p>
+    <p>Morning! We opened Dockside on Saturday, so this is my first Monday. Noor said the report would come round first thing but nobody has had it, and Kofi says it "fell over". Is that because of us? We haven't had any survey cards back yet, the printer only arrived yesterday.</p>
+  </blockquote>
+
+  <h2 id="repeat">To repeat it yourself</h2>
+  <p>Use a second practice repository, not your assignment one: make it from the kit as on the <a href="../setup.html#repository">setup page</a> and call it <code>pulse-demo</code>. Then download two files into its <code>data</code> folder, replacing the kit's list of cafés, and commit them. They add week 49 and the new café.</p>
+  <p><a class="button secondary" href="data/cafes.csv" download>cafes.csv</a> <a class="button secondary" href="data/2026-w49.csv" download>2026-w49.csv</a></p>
+  <pre><code>git add data
+git commit -m "Add week 49 and the new Dockside café"
+git push</code></pre>
+
+  <h2 id="steps">Steps</h2>
+  <ol>
+    <li><strong>Reproduce it.</strong>
+      <pre><code>python -m pulse data/2026-w49.csv</code></pre>
+      <p>Read the traceback from the bottom: <code>nps()</code> divides by the number of scores, and for one café that number is zero. Run last week's file too. It crashes as well, so the cause is not the new week's data but the new café in the list.</p></li>
+    <li><strong>Sort the message.</strong> Facts: no report this morning; Dockside opened on Saturday; it has no survey answers yet. A guess: "Is that because of us?" (it is, through no fault of hers). Missing: what the report <em>should</em> say about a café with no answers.</li>
+    <li><strong>Decide what should happen, and why.</strong> The report should print in full, and Dockside's line should say <code>no responses yet</code>. A score of zero would be worse than the crash: a false number that looks real.</li>
+    <li><strong>Open the Bug report form.</strong> On GitHub: <strong>Issues</strong>, <strong>New issue</strong>, <strong>Bug report</strong>. Its fields are the sections below. From the terminal, which is how scripts and agents do it, write the same sections in a file and pass it with <code>--body-file</code>: <code>gh issue create --template</code> works only when you answer its prompts.
+      <pre><code>gh issue create --title "Bug: report crashes when a café has no responses yet" \
+  --label bug --body-file issue.md</code></pre></li>
+    <li><strong>Write the acceptance criteria.</strong> For each one ask: what would I run, and what would I see? Cover the case that broke (a café with no responses), the whole report, and everything that must not change.</li>
+    <li><strong>Say what is out of scope.</strong> Two improvements are tempting here: changing how the score is calculated, and warning about cafés with very few answers. Neither was asked for, and the second is a request of its own.</li>
+    <li><strong>Apply the stranger test.</strong> Read the issue as someone who never saw Ines's email, or as an agent given only this. Where would they have to guess? Fix that place before you create it.</li>
+    <li><strong>Create it, and read it back.</strong>
+      <pre><code>gh issue view 1
+gh issue list</code></pre></li>
+  </ol>
+
+  <h2 id="run">The run</h2>
+  <div class="transcript" data-source="d2-reproduce.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · step 1 · folder names shortened</p>
+<pre><code>$ python -m pulse data/2026-w48.csv
+Traceback (most recent call last):
+  File "&lt;frozen runpy&gt;", line 198, in _run_module_as_main
+  File "&lt;frozen runpy&gt;", line 88, in _run_code
+  File "C:\Users\you\pulse\pulse\__main__.py", line 32, in &lt;module&gt;
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\you\pulse\pulse\__main__.py", line 26, in main
+    report = weekly_report(load_responses(args.responses), load_cafes(args.cafes), source=args.responses.name)
+  File "C:\Users\you\pulse\pulse\report.py", line 21, in weekly_report
+    lines.append(f"{cafe:&lt;13} NPS {nps(groups.get(cafe, [])):+d}")
+                                   ~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\you\pulse\pulse\metrics.py", line 37, in nps
+    return round(100 * (promoters - detractors) / len(scores))
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+
+$ python -m pulse data/2026-w49.csv
+Traceback (most recent call last):
+  File "&lt;frozen runpy&gt;", line 198, in _run_module_as_main
+  File "&lt;frozen runpy&gt;", line 88, in _run_code
+  File "C:\Users\you\pulse\pulse\__main__.py", line 32, in &lt;module&gt;
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\you\pulse\pulse\__main__.py", line 26, in main
+    report = weekly_report(load_responses(args.responses), load_cafes(args.cafes), source=args.responses.name)
+  File "C:\Users\you\pulse\pulse\report.py", line 21, in weekly_report
+    lines.append(f"{cafe:&lt;13} NPS {nps(groups.get(cafe, [])):+d}")
+                                   ~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\you\pulse\pulse\metrics.py", line 37, in nps
+    return round(100 * (promoters - detractors) / len(scores))
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+
+$ git log --oneline
+c2c0285 Add week 49 and the new Dockside café
+4292058 Start from the pulse kit</code></pre>
+  </div>
+  <div class="transcript" data-source="d2-issue-tty.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · step 8 · account and repository names replaced</p>
+<pre><code>$ gh issue list
+
+Showing 1 of 1 open issue in YOUR-NAME/pulse
+
+ID  TITLE                                                 LABELS  UPDATED
+#1  Bug: report crashes when a café has no responses yet  bug     less than a minute ago
+
+$ gh issue view 1
+Bug: report crashes when a café has no responses yet YOUR-NAME/pulse#1
+Open • YOUR-NAME opened less than a minute ago • 0 comments
+Labels: bug
+
+
+  ### What happened
+
+  Monday's report crashed before it printed anything, so no manager received it.
+
+    $ python -m pulse data/2026-w49.csv
+    Traceback (most recent call last):
+      ...
+      File "pulse/metrics.py", line 37, in nps
+        return round(100 * (promoters - detractors) / len(scores))
+    ZeroDivisionError: division by zero
+
+  ### What should happen
+
+  The report prints in full. A café with no responses yet gets a line that says so instead of a
+  score.
+
+  ### Steps to reproduce
+
+  1. Dockside opened on Saturday 5 December. It is in data/cafes.csv but has no rows in the week
+  49 export.
+  2. Run python -m pulse data/2026-w49.csv.
+
+  ### Acceptance criteria
+
+  [ ] python -m pulse data/2026-w49.csv prints the whole report without an error.
+  [ ] A café with no responses shows no responses yet where its NPS would be.
+  [ ] Every other line of the report is unchanged.
+  [ ] A test covers a café with no responses.
+
+  ### Out of scope
+
+  How NPS is calculated. Cafés with very few responses (a separate request).
+
+  ### Who reported it
+
+  Ines, manager of Dockside, Monday 7 December at 08:12: "Is that because of us? We haven't had
+  any survey cards back yet."
+
+
+View this issue on GitHub: https://github.com/YOUR-NAME/pulse/issues/1</code></pre>
+  </div>
+
+  <h2 id="solution">Solution: the issue as written</h2>
+  <p>This is <code>issue.md</code>, the body of issue #1. The headings are the Bug report form's fields, so the issue reads the same whichever way it was created.</p>
+<pre><code>### What happened
+
+Monday's report crashed before it printed anything, so no manager received it.
+
+```
+$ python -m pulse data/2026-w49.csv
+Traceback (most recent call last):
+  ...
+  File "pulse/metrics.py", line 37, in nps
+    return round(100 * (promoters - detractors) / len(scores))
+ZeroDivisionError: division by zero
+```
+
+### What should happen
+
+The report prints in full. A café with no responses yet gets a line that says so instead of a score.
+
+### Steps to reproduce
+
+1. Dockside opened on Saturday 5 December. It is in `data/cafes.csv` but has no rows in the week 49 export.
+2. Run `python -m pulse data/2026-w49.csv`.
+
+### Acceptance criteria
+
+- [ ] `python -m pulse data/2026-w49.csv` prints the whole report without an error.
+- [ ] A café with no responses shows `no responses yet` where its NPS would be.
+- [ ] Every other line of the report is unchanged.
+- [ ] A test covers a café with no responses.
+
+### Out of scope
+
+How NPS is calculated. Cafés with very few responses (a separate request).
+
+### Who reported it
+
+Ines, manager of Dockside, Monday 7 December at 08:12: "Is that because of us? We haven't had any survey cards back yet."</code></pre>
+  <div class="table-wrap">
+    <table>
+      <caption>Why it passes the stranger test</caption>
+      <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Title</th><td>Names what is wrong and when, not a fix.</td></tr>
+        <tr><th scope="row">What happened</th><td>Quotes the output, trimmed to the lines that matter.</td></tr>
+        <tr><th scope="row">Steps to reproduce</th><td>A command anyone with the repository can run, and the one fact that explains it.</td></tr>
+        <tr><th scope="row">Acceptance criteria</th><td>Four checks: the command, the exact wording on the new line, nothing else changed, and a test. Each becomes something to run in <a href="0003-issue-to-merged-pull-request.html">demonstration 3</a>.</td></tr>
+        <tr><th scope="row">Out of scope</th><td>Names the two improvements most likely to creep in.</td></tr>
+        <tr><th scope="row">Who reported it</th><td>Her words and the time, so that the reply can go to the right person.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout ds">
+    <p class="callout-title">What an agent might have done with the email alone</p>
+    <p>Given only "the report fell over", the quickest fix that makes the crash go away is to return 0 when a café has no scores. Every check would pass, and Dockside's line would read <code>NPS +0</code>: a number that looks measured and is not. The second acceptance criterion rules that out in advance. An issue is where you decide what correct means before anyone, person or model, starts optimising.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Practise on a message of your own</p>
+    <p>The <a href="../tutor.html#issues">issues tutor</a> takes a message from your work, or one of three invented ones, and coaches you through the same steps without writing the issue for you.</p>
+  </div>
+
+  <p class="meta">Recorded on 7 December 2026 with git 2.52 and GitHub CLI 2.100 in a private practice repository. Account, repository and folder names are replaced. Fernhill Cafés, Dockside and Ines are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0001-create-clone-push.html"><span>Demonstration 1</span>Create, clone, push</a>
+    <a class="next" href="0003-issue-to-merged-pull-request.html"><span>Demonstration 3</span>From issue to merged pull request</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

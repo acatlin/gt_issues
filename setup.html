@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup: git, GitHub and your practice repository · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="Install and configure git and the GitHub CLI on Windows or macOS, sign in, create a public repository called pulse, clone it, add the practice kit, push it, and see its first check pass.">
+<link rel="stylesheet" href="assets/css/course.css">
+<script src="assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="setup.html" aria-current="true">Setup</a></li>
+        <li><a href="index.html#lessons">Lessons</a></li>
+        <li><a href="index.html#demos">Demos</a></li>
+        <li><a href="assignments.html">Assignments</a></li>
+        <li><a href="tutor.html">AI tutor</a></li>
+        <li><a href="reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="reference/glossary.html">Glossary</a></li>
+        <li><a href="resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Before the first class · about 45 minutes</p>
+  <h1>Set up git, GitHub and your practice repository</h1>
+  <p class="lede">By the end of this page you have git and the GitHub command line installed and signed in. You also have a public repository called <code>pulse</code> with the practice kit in it, and its first automated check has passed. Every assignment starts from there.</p>
+
+  <div class="callout win">
+    <p class="callout-title">You are done when</p>
+    <ul>
+      <li><code>git --version</code> and <code>gh --version</code> both print a version;</li>
+      <li><code>gh auth status</code> says you are logged in to github.com;</li>
+      <li>your repository <code>YOUR-NAME/pulse</code> holds the kit, and its <strong>Actions</strong> tab shows a green run called <code>tests</code>;</li>
+      <li><code>python -m pytest</code> passes on your laptop.</li>
+    </ul>
+  </div>
+
+  <p>Commands are shown as you would type them in <strong>Git Bash</strong> on Windows, or in Terminal on macOS and Linux. They work the same in all three unless a tag such as <span class="os">Windows</span> says otherwise. If you use PowerShell instead, read the <a href="#troubleshooting">troubleshooting</a> section first. You need a GitHub account. If you don't have one, <a href="https://github.com/signup">sign up</a> before you start.</p>
+
+  <h2 id="git">1. Install git</h2>
+  <p><span class="os">Windows</span> Download Git for Windows from <a href="https://git-scm.com/install/windows">git-scm.com/install/windows</a> and run the installer. Its defaults are sensible; keep them. Alternatively, in PowerShell:</p>
+  <pre><code>winget install --id Git.Git -e --source winget</code></pre>
+  <p>The installer also gives you <strong>Git Bash</strong>, the terminal this course uses, and Git Credential Manager, which remembers your GitHub sign-in: <q><a href="https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md">GCM is included with Git for Windows</a></q>.</p>
+  <p><span class="os">macOS</span> Either install Apple's command line tools, which include git:</p>
+  <pre><code>xcode-select --install</code></pre>
+  <p>or, if you use <a href="https://brew.sh/">Homebrew</a>, run <code>brew install git</code>. Both routes are on <a href="https://git-scm.com/install/mac">git-scm.com/install/mac</a>.</p>
+  <p><span class="os">Linux</span> <code>sudo apt-get install git</code> on Debian or Ubuntu, <code>sudo dnf install git</code> on Fedora (<a href="https://git-scm.com/install/linux">git-scm.com/install/linux</a>).</p>
+  <p>Check it, in a new terminal window:</p>
+  <pre><code>git --version</code></pre>
+
+  <h2 id="configure">2. Tell git who you are</h2>
+  <p>Every commit records a name and an email address, and <q><a href="https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup">it's immutably baked into the commits you start creating</a></q>. To keep your personal address out of a public history, use the private address GitHub gives you. On GitHub, open <strong>Settings → Emails</strong>, tick <strong>Keep my email addresses private</strong>, and copy the address shown, which looks like <code>12345678+YOUR-NAME@users.noreply.github.com</code> (<a href="https://docs.github.com/en/account-and-profile/reference/email-addresses-reference">GitHub's email reference</a>).</p>
+  <pre><code>git config --global user.name "Your Name"
+git config --global user.email "12345678+YOUR-NAME@users.noreply.github.com"
+git config --global init.defaultBranch main
+git config --global core.editor "code --wait"</code></pre>
+  <p>The third line names the first branch of any new repository <code>main</code>, as GitHub does. The fourth makes VS Code the editor git opens for messages; leave it out if you use another editor. Check what git will use, and which file each setting came from:</p>
+  <pre><code>git config --list --show-origin</code></pre>
+
+  <h2 id="gh">3. Install the GitHub CLI and sign in</h2>
+  <p>The GitHub CLI, <code>gh</code>, lets you work with issues, pull requests and checks from the terminal. Your coding agent uses it too. Install the current release from <a href="https://cli.github.com/">cli.github.com</a>:</p>
+  <p><span class="os">Windows</span> <code>winget install --id GitHub.cli --source winget</code>, then <strong>open a new terminal window</strong>. <q><a href="https://github.com/cli/cli/blob/trunk/docs/install_windows.md">Simply opening a new tab will not be sufficient.</a></q></p>
+  <p><span class="os">macOS</span> <code>brew install gh</code>. <span class="os">Linux</span> follow <a href="https://github.com/cli/cli/blob/trunk/docs/install_linux.md">the official instructions</a> for your distribution.</p>
+  <p>Then sign in:</p>
+  <pre><code>gh auth login</code></pre>
+  <p>Answer its questions like this:</p>
+  <ol>
+    <li><strong>Where do you use GitHub?</strong> GitHub.com.</li>
+    <li><strong>How would you like to authenticate GitHub CLI?</strong> Login with a web browser.</li>
+    <li><strong>What is your preferred protocol for Git operations on this host?</strong> HTTPS.</li>
+    <li><strong>Authenticate Git with your GitHub credentials?</strong> Yes. If it doesn't ask, Git Credential Manager already handles this.</li>
+    <li>It shows a one-time code and copies it to your clipboard. Press Enter, paste the code into the page that opens in your browser, and approve.</li>
+  </ol>
+  <p>The order of these questions changed in gh 2.103 (October 2026), so older guides list them differently. Check the result:</p>
+  <pre><code>gh auth status</code></pre>
+  <p>One more setting. <code>gh</code> doesn't read git's editor setting, so it opens Notepad on Windows and nano on macOS unless you tell it otherwise. If you use VS Code, run <code>gh config set editor "code --wait"</code>.</p>
+
+  <h2 id="repository">4. Create your repository and clone it</h2>
+  <p>Open <a href="https://github.com/new?name=pulse&amp;visibility=public&amp;description=Weekly%20customer%20pulse%20for%20an%20invented%20chain%20of%20caf%C3%A9s">github.com/new with the details filled in</a>, or fill them in yourself:</p>
+  <ul>
+    <li><strong>Repository name:</strong> <code>pulse</code>.</li>
+    <li><strong>Visibility:</strong> <strong>Public</strong>. On a free account, two things this course needs work only in public repositories: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">rulesets</a> (assignment 2) and required fields on issue forms. Everything in the kit is invented, so nothing private is exposed.</li>
+    <li>Turn on <strong>Add README</strong>. Leave <code>.gitignore</code> and the licence empty: the kit brings its own <code>.gitignore</code>. If you are offered a choice of hash algorithm, keep the default.</li>
+  </ul>
+  <p>Then click <strong>Create repository</strong>. The same thing in one command, which also clones it:</p>
+  <pre><code>gh repo create pulse --public --add-readme --clone</code></pre>
+  <p>If you made it on the web, clone it into your home folder:</p>
+  <pre><code>cd ~
+gh repo clone YOUR-NAME/pulse
+cd pulse</code></pre>
+  <p><code>git clone https://github.com/YOUR-NAME/pulse.git</code> does the same: <q><a href="https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository">Every version of every file for the history of the project is pulled down by default</a></q>, and the copy on GitHub becomes the <a href="reference/glossary.html#remote">remote</a> called <a href="reference/glossary.html#origin"><code>origin</code></a>.</p>
+
+  <h2 id="kit">5. Add the kit, commit and push</h2>
+  <p><a class="button" href="downloads/pulse-kit.zip" download>Download the kit (pulse-kit.zip)</a></p>
+  <p>Unzip it in your Downloads folder, giving a folder called <code>pulse-kit</code>. Copy everything in it into your repository from the terminal. The <code>/.</code> at the end of the source matters: it copies the hidden <code>.github</code> folder and <code>.gitignore</code> too, which a file manager often leaves behind.</p>
+  <pre><code>cp -R ~/Downloads/pulse-kit/. .
+git status --short
+git add -A
+git commit -m "Add the pulse kit"
+git push</code></pre>
+  <p>Here is that sequence from a real run. The kit's README replaces GitHub's, so <code>git status</code> shows it as modified (<code>M</code>) and everything else as new (<code>??</code>):</p>
+  <div class="transcript">
+    <p class="transcript-label">Recorded 7 December 2026 · account and repository names replaced</p>
+<pre><code>$ git log --oneline
+4ae77c3 Initial commit
+
+$ cp -R ../Downloads/pulse-kit/. .
+
+$ git status --short
+ M README.md
+?? .gitattributes
+?? .github/
+?? .gitignore
+?? CLAUDE.md
+?? assignments/
+?? data/
+?? evals/
+?? pulse/
+?? pyproject.toml
+?? requirements-dev.txt
+?? tests/
+?? tools/
+?? world/
+
+$ git add -A
+
+$ git commit -q -m "Add the pulse kit"
+
+$ git log --oneline
+b64a36d Add the pulse kit
+4ae77c3 Initial commit
+
+$ git push
+To https://github.com/YOUR-NAME/pulse.git
+   4ae77c3..b64a36d  main -> main</code></pre>
+  </div>
+  <p>The push starts the kit's workflow, <code>.github/workflows/tests.yml</code>, which runs the tests on GitHub's machines. Watch it on the repository's <strong>Actions</strong> tab, or in the terminal:</p>
+  <pre><code>gh run list --limit 1</code></pre>
+  <p>A tick (✓) means the run passed. You have just seen <a href="reference/glossary.html#ci">continuous integration</a> work. <a href="lessons/0004-checks-are-the-first-evaluation.html">Lesson 4</a> explains it.</p>
+
+  <h2 id="python">6. Python and the tests</h2>
+  <p>You need Python 3.10 or later. On Windows, python.org now offers the <a href="https://www.python.org/downloads/windows/">Python install manager</a>; on macOS, use Homebrew or <a href="https://www.python.org/downloads/">python.org</a>. Make a virtual environment inside the repository, so the test tool doesn't touch the rest of your system. The kit's <code>.gitignore</code> already leaves <code>.venv</code> out of git.</p>
+  <pre><code>python3 -m venv .venv               # Windows: python -m venv .venv
+source .venv/bin/activate           # Git Bash on Windows: source .venv/Scripts/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest
+python -m pulse data/2026-w48.csv</code></pre>
+  <div class="transcript">
+    <p class="transcript-label">Recorded 7 December 2026 · Git Bash on Windows</p>
+<pre><code>$ python -m venv .venv
+
+$ source .venv/Scripts/activate
+
+$ python -m pip install -q -r requirements-dev.txt
+
+$ python -m pytest -q
+...............                                                          [100%]
+15 passed in 0.20s
+
+$ python -m pulse data/2026-w48.csv
+Fernhill Cafés · customer pulse
+Source: 2026-w48.csv
+
+All cafés     NPS -4   (322 responses)
+
+Harbour St    NPS +1
+Mill Lane     NPS +17
+Old Market    NPS -27
+Riverside     NPS -12
+Station Rd    NPS -43</code></pre>
+  </div>
+  <p>Activate the environment again (the <code>source</code> line) in each new terminal. Fifteen tests pass, and yet one of those numbers is wrong. Finding out which is <a href="assignments.html#a1">assignment 1</a>.</p>
+
+  <h2 id="claude">7. Claude Code and Matt Pocock's skills</h2>
+  <p>You need these for the last demonstration and for assignment 3. Install Claude Code by <a href="https://code.claude.com/docs/en/setup">its official instructions</a> and sign in with your Claude plan. Then install Matt Pocock's skills as a plugin. The plugin <q><a href="https://github.com/mattpocock/skills/blob/main/README.md">updates itself</a></q>:</p>
+  <pre><code>claude plugin install mattpocock-skills@claude-plugins-official</code></pre>
+  <p>In a Claude Code session, the plugin's skills start with its name, for example <code>/mattpocock-skills:to-tickets</code>. Plain <code>/code-review</code> is a different tool: Claude Code's own reviewer. Don't also install the skills as files with <code>npx skills</code>, because Pocock's README warns that <q>installing both gives you every skill twice</q>.</p>
+
+  <h2 id="troubleshooting">If something goes wrong</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Common problems on first setup</caption>
+      <thead><tr><th scope="col">What you see</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        <tr><td><code>gh: command not found</code> just after installing on Windows</td><td>Close the terminal and open a new window. The installer changed your <code>PATH</code>, and only new windows see it.</td></tr>
+        <tr><td><code>python: command not found</code> on macOS</td><td>Use <code>python3</code> until you have activated the virtual environment; inside it, <code>python</code> works.</td></tr>
+        <tr><td><code>error: externally-managed-environment</code> from pip</td><td>You are installing outside the virtual environment. Activate it first.</td></tr>
+        <tr><td>Git asks for a password when you push</td><td>Run <code>gh auth setup-git</code>, then push again. A GitHub password does not work here.</td></tr>
+        <tr><td>No <code>.github</code> folder in your repository</td><td>The copy missed hidden files. Run the <code>cp -R ~/Downloads/pulse-kit/. .</code> line again, with the <code>/.</code>.</td></tr>
+        <tr><td>In PowerShell, <code>--assignee @me</code> assigns nobody, or <code>gh api repos/{owner}/{repo}</code> fails</td><td>PowerShell treats <code>@</code> and braces specially. Quote them: <code>"@me"</code> and <code>'repos/{owner}/{repo}'</code>. Better, use Git Bash for this course.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Stuck?</p>
+    <p>Paste the exact error into the <a href="tutor.html#loop">AI tutor</a>, or into Claude Code, and ask what it means before you ask it to fix anything. The <a href="reference/cheat-sheet.html">cheat sheet</a> has every command on this page.</p>
+  </div>
+
+  <p class="meta">Commands and quotations were checked against their sources on 7 December 2026, when the current releases were Git 2.56.1 and GitHub CLI 2.106.1. The transcripts are from a real run in a private practice repository; the account and repository names are replaced.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="index.html"><span>Back</span>Course home</a>
+    <a class="next" href="lessons/0001-the-loop.html"><span>Lesson 1</span>The loop, and git in ten minutes</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

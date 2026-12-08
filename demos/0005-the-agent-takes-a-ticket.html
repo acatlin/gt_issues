@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration 5: The agent takes a ticket · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="Matt Pocock's ticket skill splits a customer's request into two tickets, one blocked by the other. Claude Code takes the first in a fresh session and opens a pull request. Its checks, a two-axis review, the trace and your own evidence grade it, and the merge moves the frontier.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Demonstration 5 of 5 · in class · about 9 minutes</p>
+  <h1>The agent takes a ticket</h1>
+  <p class="lede">Noor wants to know why unhappy customers are unhappy. Matt Pocock's ticket skill turns her request into two tickets, one <a href="../reference/glossary.html#blocked-by">blocked by</a> the other. Claude Code takes the first in a fresh <a href="../reference/glossary.html#session">session</a>, from one line you type, and opens a pull request that closes it. Then grade that pull request the way an evaluation would: its checks, a two-axis review, the <a href="../reference/glossary.html#trace">trace</a> of what the session ran, and your own evidence for each acceptance criterion.</p>
+
+  <div class="callout win">
+    <p class="callout-title">What this shows</p>
+    <ul>
+      <li>A ticket skill proposes a split and asks before it publishes anything. Pushing back is part of the work: here it folded a ticket that was a layer, not a slice, into the next one, and took out a criterion nobody could check.</li>
+      <li>When a ticket says how its result will be checked, one line is enough to start the agent: <code>Work on issue #10. Follow CLAUDE.md.</code></li>
+      <li>The pull request is the <a href="../reference/glossary.html#outcome">outcome</a> of one <a href="../reference/glossary.html#trial">trial</a>. The checks, the review and you grade it, and the trace tells you whether its "How I checked" is true.</li>
+    </ul>
+  </div>
+
+  <h2 id="before">Before class</h2>
+  <p>The sessions are the slow part. In the recording, the agent worked for 53 minutes and the two-axis review took 31, so do all seven steps below before class and show the results. Use the demonstration repository from demonstrations 1 to 4, with the ruleset on <code>main</code> still active. The recording kept its body files next to the repository rather than in it, so its commands say <code>../</code>.</p>
+  <ol>
+    <li><strong>Install Matt Pocock's skills</strong> as a plugin, once per computer. Every skill then starts with <code>/mattpocock-skills:</code>. Section 7 of the <a href="../setup.html#claude">setup page</a> has the details.
+      <pre><code>claude plugin install mattpocock-skills@claude-plugins-official</code></pre></li>
+    <li><strong>Configure the skills through an issue and a pull request.</strong> Open a change request whose acceptance criteria say that <code>docs/agents/</code> records GitHub issues as the tracker and the triage labels, that the labels exist on GitHub, and that <code>CLAUDE.md</code> gains the skills' section. Cut its branch, start Claude Code and run the setup skill:
+      <pre><code>gh issue create --title "Request: configure Matt Pocock's skills for this repository" --label enhancement --body-file issue-skills.md
+git switch -c 5-configure-agent-skills
+claude</code></pre>
+      <pre><code>/mattpocock-skills:setup-matt-pocock-skills</code></pre>
+      <p>It works out what it can from the repository, asks about the rest, and shows its drafts before it writes anything. In the recording it asked whether to keep the default triage labels, and it raised one decision: the issue has no code to test first, so it proposed commands run before and after the change as the evidence. Accept both, read the three files it writes, and let it open the pull request. Then merge through the gate:</p>
+      <pre><code>gh pr checks 8
+gh pr merge 8 --squash --delete-branch</code></pre>
+      <p>Numbers 6 and 7 went to a change the repository needed from the kit in between: every commit message ends with <code>Refs #&lt;issue-number&gt;</code>.</p></li>
+    <li><strong>Keep auto memory off.</strong> The kit's <code>.claude/settings.json</code> holds <code>"autoMemoryEnabled": false</code>. Claude Code's auto memory is <q><a href="https://code.claude.com/docs/en/memory">on by default in local sessions</a></q>, and it loads notes from earlier sessions in the same repository into each new one. In the recording, the setup session saved a note about what its user had accepted. With auto memory on, the agent in step 6 would have started with a line about that note in <code>MEMORY.md</code>, as well as its ticket.</li>
+    <li><strong>Open Noor's message as a request issue.</strong> Her message:
+      <blockquote>
+        <p><strong>From:</strong> Noor, head of operations · <strong>Monday 7 December</strong> · <strong>Subject:</strong> Why are they unhappy?</p>
+        <p>The score tells me which café has unhappy customers but not why, and I don't have time to read two hundred comments every Monday.</p>
+        <p>Could the report count what the unhappy customers complain about, for each café? Queues and waiting, cold food, prices and staff are the ones I hear about most. If a comment is about something else, put it under "other" so I can see how big that pile is.</p>
+      </blockquote>
+      <pre><code>gh issue create --title "Request: count what unhappy customers complain about, for each café" --label enhancement --body-file issue.md</code></pre>
+      <p><code>issue.md</code>:</p>
+<pre><code>### Who is it for, and what are they trying to get done?
+
+Noor, head of operations. The score tells her which café has unhappy customers but not why, and she doesn't have time to read two hundred comments every Monday.
+
+### The change
+
+For each café, the report counts what its unhappy customers (detractors) complain about, under the themes Noor hears about most: queues and waiting, cold food, prices, and staff. A comment about anything else goes under "other", so she can see how big that pile is.
+
+### Acceptance criteria
+
+- [ ] For each café, the report shows how many of its detractors' comments fall under queues and waiting, cold food, prices, staff, and other.
+- [ ] A comment that matches none of the four themes counts under "other".
+- [ ] A comment that matches two themes counts under both.
+- [ ] A detractor who left no comment is not counted under any theme.
+- [ ] The words that put a comment under each theme are listed in one place, so they can be changed without touching the code that writes the report.
+- [ ] Every line the report prints today is unchanged.
+
+### Out of scope
+
+Comments from promoters and passives. Working out what a comment means beyond the words it uses.
+
+### Who asked
+
+Noor, head of operations, by email: "The score tells me which café has unhappy customers but not why, and I don't have time to read two hundred comments every Monday."</code></pre></li>
+    <li><strong>Split it into tickets</strong>, in a new session:
+      <pre><code>claude</code></pre>
+      <pre><code>/mattpocock-skills:to-tickets #9</code></pre>
+      <p>It proposes tickets, each a <a href="../reference/glossary.html#tracer-bullet">tracer bullet</a> with its blocking edges, and asks you to check the breakdown before it publishes. In the recording it proposed three: a test that pins today's report, then the four themes, then "other". Push back as the recording did:</p>
+      <ul>
+        <li>Merge the first ticket into the second. The test is how the second shows it changed nothing, and on its own it gives Noor nothing she could see.</li>
+        <li>Take out the week 48 table it proposed as a criterion. Its numbers depended on word lists that no ticket stated, so nobody could check them. Ask instead for tests on a few made-up comments whose counts are known, and for the week 48 report in the pull request.</li>
+      </ul>
+      <p>It then published #10 and #11 as <a href="../reference/glossary.html#sub-issue">sub-issues</a> of #9, with #11 blocked by #10, both labelled <code>ready-for-agent</code>.</p></li>
+    <li><strong>Start the agent on the frontier ticket</strong>, in a new session on an up-to-date <code>main</code>, and type only the one line:
+      <pre><code>git switch main
+git pull
+claude</code></pre>
+      <pre><code>Work on issue #10. Follow CLAUDE.md.</code></pre>
+      <p>Don't help unless it asks. In the recording it asked nothing, worked for 53 minutes, and opened pull request #12.</p></li>
+    <li><strong>Run the two-axis review</strong> in another new session, on the pull request's branch:
+      <pre><code>gh pr checkout 12
+claude</code></pre>
+      <pre><code>/mattpocock-skills:code-review main</code></pre>
+      <p>It reviews the change since <code>main</code> on two axes, each in a sub-agent of its own. <strong>Standards</strong> asks whether the code follows the repository's documented rules, with a short list of code smells added. <strong>Spec</strong> asks whether it does what the ticket asked, and only that; it finds the ticket through the <code>Refs #10</code> lines in the commit messages. Plain <code>/code-review</code> is Claude Code's own reviewer, a different tool.</p></li>
+  </ol>
+
+  <h2 id="steps">Steps</h2>
+  <ol>
+    <li><strong>Show the request and the split.</strong>
+      <pre><code>gh issue view 9
+gh issue list --label ready-for-agent
+gh issue list --label ready-for-agent --json number,blockedBy --jq '.[] | {number, blockedBy: [.blockedBy.nodes[].number]}'</code></pre>
+      <p>#11 is blocked by #10, so #10 is the <a href="../reference/glossary.html#frontier">frontier</a>. Ask the room why "other" waits for the four themes: what would "everything else" mean before the four exist?</p></li>
+    <li><strong>Show what you typed, and what came back.</strong> One line went in. Read out the agent's last message: a pull request, the tests it ran, two things it noticed and left alone, and one thing it could not do.</li>
+    <li><strong>Read the checks.</strong>
+      <pre><code>gh pr checks 12</code></pre>
+      <p>Green says that the tests pass, the old ones and the agent's new ones. It cannot say whether the new tests are the right ones.</p></li>
+    <li><strong>Read the claims.</strong>
+      <pre><code>gh pr view 12</code></pre>
+      <p>Under "How I checked", find the claims the ticks rest on: the pinning test passes on <code>main</code>, each new test failed before its code, each commit passes on its own, and the week 48 report.</p></li>
+    <li><strong>Read the review.</strong> Standards found no rule broken outright, one soft gap and four possible smells. The gap: three claims under "How I checked" give no command or output. Spec found that the word table misses some forms of the words, such as "costly", none of which appears in the data. Ask which finding would change your verdict.</li>
+    <li><strong>Open the trace.</strong> It lists what the session ran and changed, in order, with the last line each command printed. Look for a failing run before each new behaviour; the trace shows one every time. The edits after the last green run change only docstrings and comments. Then look at what was refused, and at the two skills it loaded on its own.</li>
+    <li><strong>Grade, then give the verdict.</strong> Grade each acceptance criterion as met, not met or not verified, on your own evidence (see <a href="#solution">Solution</a>). Claude Code opened the pull request with your <code>gh</code> login, so you are its author and cannot approve it. Post the verdict as a comment, merge through the gate, and look at #11:
+      <pre><code>gh pr comment 12 --body-file verdict.md
+gh pr merge 12 --squash --delete-branch
+gh api 'repos/{owner}/{repo}/issues/11' --jq .issue_dependencies_summary</code></pre>
+      <p><code>"blocked_by":0</code>: #10 is closed, so #11 is the frontier now.</p></li>
+  </ol>
+
+  <h2 id="run">The run</h2>
+  <p>Before class: setting up the skills. Claude Code ran without a terminal for this recording (<code>claude -p</code>, resumed for each answer), so it could not ask permission to read the plugin's folder. It said so, and the folder was added with <code>--add-dir</code>. In your terminal it asks, and you allow it. Here <code>[…]</code> marks parts left out.</p>
+  <div class="transcript" data-source="d5-setup-skills.txt" data-lines="1-3,19-30,60-80">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · the setup skill's conversation</p>
+<pre><code>&gt; /mattpocock-skills:setup-matt-pocock-skills
+
+I've looked through the repo and read issue #5. Two sections are already settled. I have one question for you, and I need read access to the skill's templates before I can draft the files.
+[…]
+**A. Issue tracker:** GitHub Issues, through the `gh` CLI. Both the remote and issue #5 say so, so there's nothing to choose.
+
+**B. Triage labels:** Do you want to keep the default triage labels? (recommended: **yes**)
+They are `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` and `wontfix`. I'd create the four that are missing and reuse your existing `wontfix`.
+
+**C. Domain docs:** single-context, meaning one `GLOSSARY.md` and `docs/adr/` at the repo root. There's no monorepo, so nothing to choose.
+
+**What I need from you:** I wasn't allowed to read `~/.claude/plugins/cache/claude-plugins-official/mattpocock-skills/1.3.1/skills/`. That folder holds the seed templates for the `docs/agents/*.md` files. Other skills read those files, so I'd rather copy the templates than rewrite them from memory. Could you allow reads there? Either approve the prompt when I try again, or add the folder with `/add-dir`.
+
+Once I can read the templates, I'll show you drafts of the `CLAUDE.md` section and all three `docs/agents/` files before writing anything.
+
+&gt; Yes, keep the default labels. You can read the plugin folder now.
+[…]
+
+**3. When you say go, I'll:**
+1. Write the three files and add the `CLAUDE.md` section.
+2. Create `needs-triage`, `needs-info`, `ready-for-agent` and `ready-for-human` on GitHub, using each label's meaning from the table as its description. `wontfix` already exists, so I'll leave it alone.
+3. Check each acceptance criterion with a command before and after the change, then run `python -m pytest`.
+4. Commit to `5-configure-agent-skills`, push, and open a PR with `gh pr create`. The body starts with `Closes #5` and follows your PR template. I won't merge it.
+
+**One decision for you:** `CLAUDE.md` asks for a failing test for each acceptance criterion. This issue has no code, though, and the labels criterion can only be checked against GitHub. So I'd use those before-and-after commands as the "fails first" evidence instead of adding pytest tests that read Markdown or call GitHub. Your PR template already accepts "a command you ran" as evidence.
+
+Say go, or tell me what to change.
+
+&gt; Go. Before-and-after commands are fine as the evidence here. End the commit message with a line `Refs #5`.
+
+The skills are now set up for this repo, and the change is waiting for your review in PR #8: https://github.com/YOUR-NAME/pulse/pull/8. GitHub has linked it to #5, so merging it will close the issue. I haven't merged it.
+
+**What's in it**
+- **`docs/agents/`** has three files: `issue-tracker.md` (GitHub Issues through `gh`), `triage-labels.md` (the five default labels) and `domain.md` (single-context). Each is an exact copy of the skill's template; a diff against the templates found no differences.
+- **`CLAUDE.md`** has a new `## Agent skills` section at the end that points to those three files.
+- **Labels:** I created `needs-triage`, `needs-info`, `ready-for-agent` and `ready-for-human` on GitHub, each described with its meaning from the table, and reused your existing `wontfix`. These labels exist now, whether or not the PR is merged.
+
+**Checks:** every criterion check that failed before the change passes now, and `python -m pytest` passed all 16 tests. The commands and their output are under "How I checked" in the PR.</code></pre>
+  </div>
+  <div class="transcript" data-source="d5-setup.txt" data-lines="1-5,137-160">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · account and repository names replaced</p>
+<pre><code>$ gh issue create --title "Request: configure Matt Pocock's skills for this repository" --label enhancement --body-file ../issue-skills.md
+https://github.com/YOUR-NAME/pulse/issues/5
+
+$ git switch -c 5-configure-agent-skills
+Switched to a new branch '5-configure-agent-skills'
+[…]
+$ gh pr checks 8
+tests	pass	10s	https://github.com/YOUR-NAME/pulse/actions/runs/47865293589/job/146789870190
+
+$ gh pr merge 8 --squash --delete-branch
+From https://github.com/YOUR-NAME/pulse
+ * branch            main       -&gt; FETCH_HEAD
+   7311513..2109df5  main       -&gt; origin/main
+Updating 39e99d7..2109df5
+Fast-forward
+ CLAUDE.md                    | 15 +++++++++++++
+ docs/agents/domain.md        | 51 ++++++++++++++++++++++++++++++++++++++++++++
+ docs/agents/issue-tracker.md | 46 +++++++++++++++++++++++++++++++++++++++
+ docs/agents/triage-labels.md | 15 +++++++++++++
+ 4 files changed, 127 insertions(+)
+ create mode 100644 docs/agents/domain.md
+ create mode 100644 docs/agents/issue-tracker.md
+ create mode 100644 docs/agents/triage-labels.md
+
+$ gh issue view 5 --json state,closedByPullRequestsReferences --jq '{state, closedBy: [.closedByPullRequestsReferences[].number]}'
+{"closedBy":[8],"state":"CLOSED"}
+
+$ gh label list --search ready
+ready-for-agent	Fully specified, ready for an AFK agent	#0e8a16
+ready-for-human	Requires human implementation	#1d76db</code></pre>
+  </div>
+  <p>The request, then the split. The skill's first answer proposed three tickets and a table of week 48 counts. The pushback took out the first ticket and the table, and it published two.</p>
+  <div class="transcript" data-source="d5-request.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · account and repository names replaced</p>
+<pre><code>$ gh issue create --title "Request: count what unhappy customers complain about, for each café" --label enhancement --body-file ../issue-themes.md
+https://github.com/YOUR-NAME/pulse/issues/9</code></pre>
+  </div>
+  <div class="transcript" data-source="d5-tickets.txt" data-lines="1-6,13-15,24-26,33-47,54-59,63-84">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · the ticket skill's conversation</p>
+<pre><code>&gt; /mattpocock-skills:to-tickets #9
+
+Nothing is published yet. Here's how I'd split #9 into three tickets, each depending on the one before it.
+
+**1. Pin every line of today's report before adding to it**
+- **Blocked by:** none
+[…]
+**2. Count each café's detractor comments under queues and waiting, cold food, prices and staff** (the first end-to-end slice)
+- **Blocked by:** 1
+- **What it delivers:** `python -m pulse data/2026-w48.csv` prints today's report, then one line per café with a count for each of the four themes. The words for each theme sit in one table, separate from the code that writes the report.
+[…]
+**3. Count each café's remaining detractor comments under "other"**
+- **Blocked by:** 2
+- **What it delivers:** each café's line gets an "other" count, so Noor can see how big that pile is. A detractor who left the comment box empty is counted nowhere, not even under "other".
+[…]
+Here is roughly how week 48 would end up. I worked out the counts by hand from the 12 different detractor comments in the data, and they add up to each café's number of detractor comments:
+
+```
+Station Rd    NPS -43
+Dockside      no responses yet
+
+What detractors complained about
+              queues and waiting  cold food  prices  staff  other
+  Harbour St                   2          1       2      2      2
+  Mill Lane                    4          2       3      0      1
+  Old Market                   0          2       2      2      6
+  Riverside                    5          5       4      2      2
+  Station Rd                   1          0       3      0      4
+  Dockside                     0          0       0      0      0
+```
+[…]
+**Questions:**
+1. **Is the granularity right?** I considered one ticket per theme and dropped it: the themes differ only in their words, so it would add PRs without any new code. If three PRs is too many for a change this size, ticket 1 can easily merge into ticket 2.
+2. **Are the blocking edges right?** Ticket 2 needs ticket 1's test already on `main` to show nothing changed. "Other" means "none of the four themes", so ticket 3 needs ticket 2's matching.
+3. **Should I merge or split anything,** or change any of the choices above?
+
+Once you approve, I'll create them as sub-issues of #9 with GitHub's "blocked by" links and the `ready-for-agent` label. I won't change #9 itself.
+[…]
+&gt; Two changes, then publish. First, merge ticket 1 into ticket 2: the test that pins today's lines is how ticket 2 shows it changed nothing, so it comes first in that ticket, with the same criteria. On its own it is not a slice Noor could see. Second, take the week 48 table out of the criteria. Its numbers depend on word lists that no ticket states, so nobody could check them. Instead, each ticket's tests use a few made-up comments whose counts are known, and the pull request shows the week 48 report it printed. The rest is fine: the new section after today's report, whole words once per theme, the words in one table, and Dockside as a row of zeros. Don't file the score-of-9 bug: it is known, from Kofi's message, and it is not part of #9.
+
+I've published both tickets as sub-issues of #9, with both of your changes, and both are labelled `ready-for-agent`:
+
+- **#10: Count each café's detractor comments under queues and waiting, cold food, prices and staff** (https://github.com/YOUR-NAME/pulse/issues/10). It's not blocked by anything. Its first step and first two criteria are the test that pins today's report, with the same criteria as before: it passes on `main`, the PR shows that changing an expected line makes it fail, and its responses include no score of 9.
+- **#11: Count each café's remaining detractor comments under "other"** (https://github.com/YOUR-NAME/pulse/issues/11). It's blocked by #10.
+
+The week 48 table is gone. Instead, both tickets require:
+- tests built on a few made-up comments whose counts are known;
+- a PR that shows, under "How I checked", the week 48 report it printed.
+
+The new section after today's report, whole-word matching once per theme, the words in one table, and Dockside as a row of zeros are all in #10 as you approved them.
+
+I checked what GitHub now holds:
+- #9 lists #10 and #11 as its sub-issues.
+- #11's only blocker is #10.
+- The text, including "café", displays correctly.
+
+#9 itself is unchanged, and I didn't file the score-of-9 bug. #10 calls it out of scope so the agent doesn't fix it along the way.
+
+The "blocked by" link exists only on GitHub, not as a line in #11's text, which is how the skill sets it up. #11's text does mention #10, so an agent reading it will see that it builds on #10. #10 can start now; #11 can start once #10 is closed.</code></pre>
+  </div>
+  <div class="transcript" data-source="d5-board.txt" data-lines="1-11">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · the board after publishing</p>
+<pre><code>$ gh issue list --label ready-for-agent
+11	OPEN	Count each café's remaining detractor comments under "other"	ready-for-agent	2026-12-07T16:49:42Z
+10	OPEN	Count each café's detractor comments under queues and waiting, cold food, prices and staff	ready-for-agent	2026-12-07T16:49:02Z
+
+$ gh issue view 9 --json subIssues --jq '.subIssues.nodes[] | "#\(.number) \(.title)"'
+#10 Count each café's detractor comments under queues and waiting, cold food, prices and staff
+#11 Count each café's remaining detractor comments under "other"
+
+$ gh issue list --label ready-for-agent --json number,blockedBy --jq '.[] | {number, blockedBy: [.blockedBy.nodes[].number]}'
+{"blockedBy":[10],"number":11}
+{"blockedBy":[],"number":10}</code></pre>
+  </div>
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 152" role="img" aria-label="The two sub-issues of issue 9 after pull request 12 merged. Issue 10, count under four themes, is closed by pull request 12. An arrow runs from issue 10 to issue 11, count the rest under other, which is ready, and a dashed outline marks it as the frontier. A note says that an arrow runs from a blocker to the issue that waits for it.">
+      <defs>
+        <marker id="d5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <text class="t-accent" x="360" y="15" text-anchor="middle">the frontier</text>
+      <rect class="box-accent dashed" x="272" y="22" width="176" height="98" rx="8"/>
+      <rect class="m-merge" x="32" y="36" width="156" height="46" rx="6"/>
+      <text x="110" y="55" text-anchor="middle">#10 Count under</text>
+      <text x="110" y="71" text-anchor="middle">four themes</text>
+      <text class="t-small" x="110" y="102" text-anchor="middle">closed by #12</text>
+      <rect class="m-issue" x="282" y="36" width="156" height="46" rx="6"/>
+      <text x="360" y="55" text-anchor="middle">#11 Count the rest</text>
+      <text x="360" y="71" text-anchor="middle">under "other"</text>
+      <text class="t-small" x="360" y="102" text-anchor="middle">ready</text>
+      <path class="line" d="M188 59H279" marker-end="url(#d5-arrow)"/>
+      <text class="t-small" x="240" y="144" text-anchor="middle">An arrow runs from a blocker to the issue that waits for it.</text>
+    </svg>
+    <figcaption>Issue #9's two sub-issues after pull request #12 merged. Before the merge, #10 was the frontier and #11 waited for it. GitHub keeps the edge as #11's "blocked by" link. To draw it in #9's body as well, a <a href="../reference/glossary.html#mermaid">Mermaid</a> block needs one line: <code>I10 --&gt; I11</code>.</figcaption>
+  </figure>
+  <p>The agent's session: the one line it was given, and its last message, 53 minutes later.</p>
+  <div class="transcript" data-source="d5-agent.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · before class · account and repository names replaced</p>
+<pre><code>&gt; Work on issue #10. Follow CLAUDE.md.
+
+I've opened [PR #12](https://github.com/YOUR-NAME/pulse/pull/12), which closes #10. All 26 tests pass locally (Python 3.14) and in CI (Python 3.12). I haven't merged it; that's for a person, per CLAUDE.md.
+
+**What it does:** after today's report there's a new section with one line per café, in café-list order. Week 48 prints:
+
+```text
+Detractors' comments by theme
+  Harbour St    queues and waiting 2   cold food 1   prices 2   staff 2
+  Mill Lane     queues and waiting 4   cold food 2   prices 3   staff 0
+  Old Market    queues and waiting 0   cold food 2   prices 2   staff 2
+  Riverside     queues and waiting 5   cold food 5   prices 4   staff 2
+  Station Rd    queues and waiting 1   cold food 0   prices 3   staff 0
+  Dockside      queues and waiting 0   cold food 0   prices 0   staff 0
+```
+
+The theme words sit in one table, `THEMES`, in a new file `pulse/themes.py`. The report code contains none of them. The counts match what I worked out by hand from the CSV.
+
+**How I checked it:**
+- **Pinning test first:** it went in as its own commit before any code changed, and passes on `main`'s code. Changing any one of its 8 expected lines, or swapping two of them, makes it fail.
+- **Today's lines unchanged:** I also ran `main`'s code on the week 48 data. The branch's report opens with exactly those 11 lines, in the same order.
+- **Test-first throughout:** every other criterion's test failed before the code that makes it pass. All five commits pass the suite on their own and end with `Refs #10`.
+- **Existing tests:** none were edited; the test changes only add lines.
+
+**Worth your review:**
+- **The word lists are my first cut.** I built them from the issue's examples and the week 48 comments. Someone who knows the cafés should check them; editing the table is all a change takes.
+- **Tests read each count by its theme name.** #11 will add an "other" count to each line, and its criteria say every existing test must pass unchanged. These tests ignore extra counts, so #11 shouldn't need to edit them.
+- **Seams:** the TDD skill asks to agree which interfaces get tested before starting. The issue already settles it, so I didn't stop to ask. All tests go through the report text and the word table, as listed in the PR.
+- **Three tests written up front:** the tests for counting once, two themes, and the table were written alongside the main counting step. Written after it, they would have passed straight away, which CLAUDE.md doesn't allow.
+
+**Noticed but not changed** (both are in the PR):
+- `is_promoter` uses `score &gt; 9`, but its docstring counts a 9 as a promoter. This is the issue Kofi raised; it's out of scope here.
+- CLAUDE.md's "Where things are" doesn't mention `pulse/themes.py`. I suggested a line for it in the PR.
+
+I couldn't run the tests on Python 3.10, because the `py` launcher needed an approval I didn't have. The code uses nothing newer than 3.9.</code></pre>
+  </div>
+  <p>The pull request: its check, and the parts of its body that the ticks rest on. The whole body runs to over 200 lines.</p>
+  <div class="transcript" data-source="d5-review.txt" data-lines="1-5,18-20,75-89,157-165">
+    <p class="transcript-label">Recorded 7 December 2026 · account and repository names replaced</p>
+<pre><code>$ gh pr checks 12
+tests	pass	10s	https://github.com/YOUR-NAME/pulse/actions/runs/47883719758/job/146855029251
+
+$ gh pr view 12
+title:	Count each café's detractor comments under four themes
+[…]
+--
+Closes #10
+
+[…]
+## How I checked
+
+**Test-first, one criterion at a time.** Each new test ran red before the code that makes it pass:
+
+| Step | Test written first | Red, before the code | In commit |
+| --- | --- | --- | --- |
+| 1 | the report opens with today's lines | can't fail first; see the mutation run below | e1bf99c |
+| 2 | the section follows, a line per café in order; Dockside all zero | `assert [] == ['', "Detract...nts by theme"]`, `ValueError: not enough values to unpack` | 2170c88 |
+| 3a | changing the table changes the counts | `assert 0 == 1` (counts hard-wired at zero) | 2170c88 |
+| 3b | known counts; once per theme; two themes count under both | `{'cold food': 0} != {'cold food': 1}` and the like (table still had no words) | 2170c88 |
+| 4 | only detractors' comments count | `assert 5 == 2` | 2f98adf |
+| 5a | a word matches in any case ("Queue") | `assert 0 == 1` | c4773e1 |
+| 5b | a word matches only as a whole word ("waiter") | `assert 1 == 0` | c4773e1 |
+
+The criteria for counting once (AC6), two themes (AC7) and the table (AC8) follow from the same few lines as the counts themselves, so I wrote their tests before those lines, in step 3. Written later they would have passed at once.
+[…]
+**Each commit passes the whole suite on its own** (`python -m pytest -q` at each commit):
+
+```text
+e1bf99c Pin the lines the report prints today                            17 passed in 1.41s
+2170c88 Count each café's comments under four themes in a new section    23 passed in 0.60s
+2f98adf Count only detractors' comments under the themes                 24 passed in 0.51s
+c4773e1 Match theme words as whole words, ignoring case                  26 passed in 0.56s
+533c918 Say in the docstrings what the theme section promises            26 passed in 0.67s
+```</code></pre>
+  </div>
+  <p>The trace. Each line is a command the session ran or a file it changed, in order, and under each command is the last line it printed. It was made from the session's transcript file with a short script. In your own session, <code>/export</code> saves the whole conversation as text. Lines that say a command "requires approval" or "can't be checked" are refusals: nobody was at a terminal to approve those commands, so the agent found another way. In your terminal, Claude Code asks you instead.</p>
+  <div class="transcript" data-source="d5-trace.txt" data-lines="11-72,109-122,129-132">
+    <p class="transcript-label">Recorded 7 December 2026 · the agent's session, 82 calls over 52 minutes · reads and searches left out · names and folders replaced</p>
+<pre><code>skill mattpocock-skills:tdd
+$ git switch -c 10-detractor-comment-themes &amp;&amp; echo "=====" &amp;&amp; python -m pytest 2&gt;&amp;1 | tail -3 &amp;&amp; echo "=====" &amp;&amp; python -m pulse data/2026-w48.csv &amp;&amp; echo "=====" &amp;&amp; cat .gitignore &amp;&amp; echo "TEMP=$TEMP"   [error]
+      → A variable in this command can't be checked before it runs
+$ git switch -c 10-detractor-comment-themes &amp;&amp; echo "=====" &amp;&amp; python -m pytest 2&gt;&amp;1 | tail -3 &amp;&amp; echo "=====" &amp;&amp; python -m pulse data/2026-w48.csv &amp;&amp; echo "=====" &amp;&amp; cat .gitignore
+      → .claude/settings.local.json
+edit tests/test_report.py
+$ git status --short &amp;&amp; echo "=====" &amp;&amp; python -m pytest -v tests/test_report.py 2&gt;&amp;1 | grep -E "PASSED|FAILED|ERROR|passed|failed" &amp;&amp; echo "=====" &amp;&amp; python -c " …
+      → C:\Users\you\AppData\Local\Temp
+$ git config --get core.autocrlf; file tests/test_report.py pulse/report.py; git diff --stat &amp;&amp; git add tests/test_report.py &amp;&amp; git commit -q -F - &lt;&lt;'EOF' …
+      → Refs #10
+write C:\Users\you\AppData\Local\Temp\pulse-issue-10\mutate_pin_test.py   [error]
+$ python - tests/test_report.py test_report_opens_with_the_lines_it_printed_before_themes &lt;&lt;'EOF' …
+      → (working tree clean)
+edit tests/test_report.py
+edit tests/test_report.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report.py 2&gt;&amp;1 | grep -E "^(FAILED|ERROR)|passed|failed|^E  " | head -20
+      → 2 failed, 5 passed in 0.99s
+write pulse/themes.py
+edit pulse/report.py
+edit pulse/report.py
+$ python -m pytest -q -p no:cacheprovider 2&gt;&amp;1 | tail -2
+      → 19 passed in 0.48s
+edit tests/test_report.py
+edit tests/test_report.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report.py 2&gt;&amp;1 | grep -E "^(FAILED|ERROR)|passed|failed|^E  " | head -10
+      → 1 failed, 7 passed in 1.84s
+edit pulse/themes.py
+edit pulse/themes.py
+$ python -m pytest -q -p no:cacheprovider 2&gt;&amp;1 | tail -2
+      → 20 passed in 5.44s
+edit tests/test_report.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report.py 2&gt;&amp;1 | grep -E "^(FAILED|ERROR)|passed|failed|^E  " | head -20
+      → 3 failed, 8 passed in 2.98s
+edit pulse/themes.py
+$ python -m pytest -q -p no:cacheprovider 2&gt;&amp;1 | tail -2
+      → 23 passed in 1.89s
+$ git add pulse/themes.py pulse/report.py tests/test_report.py &amp;&amp; git status --short &amp;&amp; git commit -q -F - &lt;&lt;'EOF' …
+      → 2109df5 Configure Matt Pocock's skills for this repository (#8)
+edit tests/test_report.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report.py 2&gt;&amp;1 | grep -E "^(FAILED|ERROR)|passed|failed|^E  " | head -10
+      → 1 failed, 11 passed in 5.51s
+edit pulse/themes.py
+edit pulse/themes.py
+$ python -m pytest -q -p no:cacheprovider 2&gt;&amp;1 | tail -2
+      → 24 passed in 1.80s
+$ git add pulse/themes.py tests/test_report.py &amp;&amp; git commit -q -F - &lt;&lt;'EOF' …
+      → 2f98adf Count only detractors' comments under the themes
+edit tests/test_report.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report.py 2&gt;&amp;1 | grep -E "^(FAILED|ERROR)|passed|failed|^E  " | head -10
+      → 1 failed, 12 passed in 6.92s
+edit pulse/themes.py
+$ python -m pytest -q -p no:cacheprovider 2&gt;&amp;1 | tail -2
+      → 25 passed in 2.69s
+edit tests/test_report.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report.py 2&gt;&amp;1 | grep -E "^(FAILED|ERROR)|passed|failed|^E  " | head -10
+      → 1 failed, 13 passed in 4.28s
+edit pulse/themes.py
+edit pulse/themes.py
+edit pulse/themes.py
+edit pulse/themes.py
+$ python -m pytest -v -p no:cacheprovider 2&gt;&amp;1 | grep -E "PASSED|FAILED|ERROR|passed|failed"
+      → ============================= 26 passed in 12.18s =============================
+[…]
+$ py -0p 2&gt;&amp;1 | head -20   [error]
+      → This Bash command contains multiple operations. The following part requires approval: py -0p 2&gt;&amp;1
+$ py -0p   [error]
+      → This command requires approval
+skill mattpocock-skills:pr
+$ echo "== git diff --numstat main..HEAD (added, deleted, file)" &amp;&amp; git diff --numstat main..HEAD &amp;&amp; echo "== last line of each commit message" &amp;&amp; git log --reverse --format='%h %s' main..HEAD &amp;&amp; git log --reverse --format='%B%x00' main..HEAD | python -c "import sys; [print(repr(m.strip().splitlines()[-1])) for m in sys.stdin.read().split(chr(0)) if m.strip()]"
+      → 'Refs #10'
+$ git push -u origin 10-detractor-comment-themes 2&gt;&amp;1 | tail -4
+      → * [new branch]      10-detractor-comment-themes -&gt; 10-detractor-comment-themes
+$ gh pr create --base main --head 10-detractor-comment-themes --title "Count each café's detractor comments under four themes" --body-file - &lt;&lt;'PRBODY' …   [error]
+      → Contains brace with quote character (expansion obfuscation)
+write out/pr-10-body.md
+$ git status --short --ignored out/ &amp;&amp; gh pr create --base main --head 10-detractor-comment-themes --title "Count each café's detractor comments under four themes" --body-file out/pr-10-body.md
+      → https://github.com/YOUR-NAME/pulse/pull/12
+[…]
+$ gh pr checks 12 --watch --interval 10
+      → tests	pass	10s	https://github.com/YOUR-NAME/pulse/actions/runs/47883719758/job/146855029251
+
+82 calls shown, over 52 minutes.</code></pre>
+  </div>
+  <p>The two-axis review, in a fresh session on the pull request's branch.</p>
+  <div class="transcript" data-source="d5-code-review.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · the review took 31 minutes</p>
+<pre><code>&gt; /mattpocock-skills:code-review main
+
+## Standards
+
+**No documented standard is broken outright.** The reviewer checked each rule itself instead of trusting the PR.
+
+- **Branch, commits, dependencies:** the branch name fits `&lt;issue-number&gt;-&lt;short-slug&gt;`, all 5 commit messages end with `Refs #10`, and PR #12 is open and not merged. The change uses only the standard library and doesn't touch `pyproject.toml`.
+- **Existing tests unchanged:** `tests/test_report.py` has 103 lines added and none deleted.
+- **Failing test first:** the reviewer ran each commit's new tests against the commit before it, in a copy outside the repo.
+  - The pinning test passes on `main`.
+  - The detractor test fails on `2170c88`'s code (`assert 5 == 2`).
+  - Both word-matching tests fail on `2f98adf`'s code.
+  - The PR says the tests in `2170c88` failed before the code was written. Git can't show that, because that commit added its tests and code together.
+- **Staying inside the issue:** the PR mentions two things without fixing them: the `is_promoter` bug, and the missing `pulse/themes.py` line in CLAUDE.md's "Where things are". That follows the rule, but CLAUDE.md stays out of date until someone adds the line.
+- **PR body:** it starts with `Closes #10` and follows the template. It copies all 12 acceptance criteria word for word, and each tick cites evidence.
+
+**Soft gap** against the CLAUDE.md rule *"Under 'How I checked', list the commands you ran and what they printed"*. Three claims leave out the command or what it printed:
+- "Today's lines unchanged on the real data" shows the output but not the script that produced it.
+- "These counts match a hand count…" shows no output.
+- "The same run at 533c918… printed the same" shows no output.
+
+No tick depends on these alone.
+
+**Smells (all judgement calls)**
+1. **Possible Mysterious Name** at `pulse/report.py:33`: `counts = "   ".join(...)` holds a line of text, right next to `counts_by_cafe`, which holds the numbers. Fix: rename it, for example to `theme_columns`.
+2. **Possible Duplicated Code** at `pulse/report.py:35`: `f"  {cafe:&lt;13} {counts}"` repeats the café column width `13` for the third time, after lines 27 and 29. Fix: a `CAFE_COLUMN` constant or a small `_cafe_line()` helper.
+3. **Possible Duplicated Code (weak)** in `tests/test_report.py`: five tests call `weekly_report(responses, ["Mill Lane"], …)` and then `theme_counts(report, "Mill Lane")`. One test already defines that pair as its own helper, `queue_count()`. Keeping each test readable on its own may justify the repetition.
+4. **Possible Primitive Obsession (weak)** at `pulse/themes.py:43`: themes are plain strings in a `dict[str, dict[str, int]]`. That copies the existing `scores_by_cafe`, so the reviewer would leave it.
+
+**Considered and dropped:**
+- **Feature Envy** in `theme_counts_by_cafe`: moving it onto `Response` would put counting rules in `survey.py`, against the layout CLAUDE.md describes.
+- **Speculative Generality** for the `response.cafe in counts` check at `pulse/themes.py:50`: an existing test needs it. Without it, `test_a_cafe_with_no_responses_says_so` raises a `KeyError` on Riverside's comment "Waited twenty minutes".
+
+## Spec
+
+**The branch does what issue #10 asks.** There's one minor gap, nothing added beyond the issue, and nothing implemented wrongly.
+
+The reviewer checked these itself:
+- **Pinning test:**
+  - Commit `e1bf99c` changes only the test file, and the test passes against `main`'s code.
+  - Changing any one expected line makes it fail (8 of 8). So does swapping any two neighbouring lines (7 of 7).
+- **Today's lines unchanged:** for weeks 47, 48 and 49, the branch's report opens with the same 11 lines `main` prints.
+- **Week 48 report:** the output matches the PR. A hand count of the 57 detractor comments gives the same numbers.
+- **Tests:** each commit passes the whole suite, with 17, 23, 24, 26 and 26 tests, as the PR says.
+- **Spot checks:**
+  - Scores of 9 and 7 don't count; a 6 does.
+  - An empty comment counts under no theme.
+  - A café that isn't on the café list is ignored.
+  - "waiter", "waitress" and "awaited" don't match "wait", but "QUEUE" matches "queue".
+
+**(a) Missing or partial: one minor gap.** The spec says: *"so the table lists every form it should catch: both "wait" and "waited", for example."*
+- The queue and wait words have every form, but the other themes don't. "costly", "pricier", "colder" and "rudely" match nothing.
+- None of those words appears anywhere in `data/`, so today's counts are unaffected.
+- The PR already calls the table "a first cut" and asks someone to check it.
+
+**(b) Scope creep: none.** The issue doesn't spell out the blank line or the "Detractors' comments by theme" heading, but they're part of *"a new section"* and break nothing. Everything out of scope was left alone: there's no "other" count, no file or command-line option for the theme words, and `metrics.py` is unchanged.
+
+**(c) Looks implemented but wrong: none.** Every acceptance criterion has working code and a test. Counting uses the existing detractor rule (0 to 6), so how a 9 is classed makes no difference.
+
+---
+
+**What I checked myself:**
+- `python -m pytest`: 26 passed.
+- `python -m pulse data/2026-w48.csv` prints exactly the report shown in the PR.
+- `{cafe:&lt;13}` appears three times in `pulse/report.py`.
+- None of "costly", "pricier", "colder" or "rudely" appears in any file under `data/`.
+- The spec reviewer used a file-writing tool even though its brief ruled out changes to the repo. Afterwards the working tree was clean: only ignored test caches had changed, HEAD was still `533c918`, and there were no stashes or extra worktrees.
+
+Nothing was posted to GitHub.
+
+**Summary:** Standards has 5 findings (no hard breaches, 1 soft gap, 4 judgement-call smells); the worst is the three "How I checked" claims without a command or output. Spec has 1 finding: some word forms are missing from `THEMES`, which doesn't change today's counts.</code></pre>
+  </div>
+  <p>The verdict and the merge. <code>verdict.md</code> is under <a href="#solution">Solution</a>.</p>
+  <div class="transcript" data-source="d5-merge.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · account and repository names replaced</p>
+<pre><code>$ gh pr view 12 --json mergeStateStatus,mergeable
+{"mergeStateStatus":"CLEAN","mergeable":"MERGEABLE"}
+
+$ gh pr comment 12 --body-file ../d5-verdict.md
+https://github.com/YOUR-NAME/pulse/pull/12#issuecomment-7492009134
+
+$ gh pr merge 12 --squash --delete-branch
+From https://github.com/YOUR-NAME/pulse
+ * branch            main       -&gt; FETCH_HEAD
+   2109df5..1e09d13  main       -&gt; origin/main
+Updating 2109df5..1e09d13
+Fast-forward
+ pulse/report.py      |  12 +++++-
+ pulse/themes.py      |  58 +++++++++++++++++++++++++++++
+ tests/test_report.py | 103 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 172 insertions(+), 1 deletion(-)
+ create mode 100644 pulse/themes.py
+
+$ gh issue view 10 --json state,closedByPullRequestsReferences --jq '{state, closedBy: [.closedByPullRequestsReferences[].number]}'
+{"closedBy":[12],"state":"CLOSED"}
+
+$ gh api 'repos/{owner}/{repo}/issues/11' --jq .issue_dependencies_summary
+{"blocked_by":0,"blocking":0,"total_blocked_by":1,"total_blocking":0}
+
+$ git log --oneline -3
+1e09d13 Count each café's detractor comments under four themes (#12)
+2109df5 Configure Matt Pocock's skills for this repository (#8)
+7311513 Add the kit's rule: end every commit with Refs #&lt;issue-number&gt; (#7)</code></pre>
+  </div>
+
+  <h2 id="solution">Solution: what you should end with</h2>
+  <p>Every acceptance criterion of #10 is met. The evidence below is evidence you can produce yourself, without taking the pull request's word for anything.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>Issue #10's acceptance criteria, graded</caption>
+      <thead><tr><th scope="col">Criterion</th><th scope="col">Evidence</th><th scope="col">Grade</th></tr></thead>
+      <tbody>
+        <tr><td>A test pins today's lines before any code changes, and changing a line makes it fail</td><td>Commit <code>e1bf99c</code> changes only <code>tests/test_report.py</code>, and its test passes on <code>main</code>'s code. Four changes to the report's code each make it fail: the title, the source line, the blank line after it, and the words "no responses yet".</td><td>met</td></tr>
+        <tr><td>That test has no score of 9</td><td>Its responses score 10, 10, 8 and 2, and the test asserts that none is a 9.</td><td>met</td></tr>
+        <tr><td>A section after today's report counts each café's detractors' comments under the four themes</td><td>The week 48 report: one line per café after <code>Detractors' comments by theme</code>.</td><td>met</td></tr>
+        <tr><td>Only detractors' comments count</td><td>A test counts the same comment at scores 0, 6, 7, 8 and 10, and only the 0 and the 6 count. The code uses the existing rule, a score of 6 or less.</td><td>met</td></tr>
+        <tr><td>Whole words, ignoring case</td><td>Tests for "Queue" and "waiter". In a spot check, "QUEUE OUT THE DOOR" matches and "The waiter forgot my order" does not.</td><td>met</td></tr>
+        <tr><td>At most once under a theme</td><td>A test: "Waited ages in the queue, still waiting" counts once.</td><td>met</td></tr>
+        <tr><td>Two themes count under both</td><td>A test: "The soup was cold and the staff ignored me" counts under cold food and under staff.</td><td>met</td></tr>
+        <tr><td>The words sit in one table, and changing them changes the counts without touching the report code</td><td><code>THEMES</code> in <code>pulse/themes.py</code>. A test adds "till" to the table and the count goes from 0 to 1. No word from the table appears in <code>pulse/report.py</code>.</td><td>met</td></tr>
+        <tr><td>Dockside gets a line of zeros, and nothing crashes</td><td>A test, and Dockside's line in the week 48 report.</td><td>met</td></tr>
+        <tr><td>The tests use a few made-up comments with known counts</td><td>Each new test builds its own few responses and states their counts.</td><td>met</td></tr>
+        <tr><td>The pull request shows the week 48 report under "How I checked"</td><td>It does, and running <code>python -m pulse data/2026-w48.csv</code> on the branch prints the same.</td><td>met</td></tr>
+        <tr><td>Every existing test passes unchanged</td><td>Every test function on <code>main</code>, compared as Python syntax, is the same on the branch, and so is the shared <code>RESPONSES</code> list. 26 passed. The week 48 report starts with exactly the 11 lines <code>main</code> prints.</td><td>met</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>What no criterion settles:</p>
+  <ul>
+    <li><strong>The words.</strong> The word table is a first cut, as the pull request says. "costly", "pricier", "colder" and "rudely" match nothing, and whole-word matching would put a detractor's "cold brew" under cold food. The ticket put meaning out of scope, so both behaviours are as specified. Whether the words are right is for Noor to say, not for a test.</li>
+    <li><strong>The counts.</strong> A second count of week 48, written separately but using the same word table, gave the same numbers. That checks the counting, not the choice of words. In step 5 the ticket skill's proposed table had exactly the counts the code printed later. The same model chose both word lists, so that agreement would have checked the agent against itself, which is why the criterion came out.</li>
+    <li><strong>"Test-first".</strong> Git cannot show it: each commit added its tests and its code together. The trace can. It shows a failing run before each new behaviour: <code>2 failed</code>, <code>1 failed</code>, <code>3 failed</code>, <code>1 failed</code>, <code>1 failed</code>, <code>1 failed</code>.</li>
+  </ul>
+  <p><code>verdict.md</code>, posted as a comment on the pull request:</p>
+<pre><code>Verdict: merge.
+
+I checked the 12 acceptance criteria of #10 on my own evidence, not on this description's:
+
+- Each commit passes the whole suite on its own: 17, 23, 24, 26 and 26 passed.
+- The pinning test passes on `main`'s code, and four changes to the report's code each make it fail: the title, the source line, the blank line after it, and the words "no responses yet".
+- Every test function on `main` is unchanged, compared as syntax trees, and so is `RESPONSES`.
+- The week 48 report opens with the 11 lines `main` prints. My own count of its detractors' comments, with different code, gives the same numbers.
+- The session's trace shows a failing run before each new behaviour, as "How I checked" says.
+
+Follow-ups, none of them blocking:
+
+- The word table is a first cut, as the description says. "costly", "pricier", "colder" and "rudely" match nothing, and none appears in this week's data. Noor should check the words.
+- `CLAUDE.md`'s "Where things are" needs a line for `pulse/themes.py`.
+- Three claims under "How I checked" give no command or output, against `CLAUDE.md`'s rule. The code review found them; I checked the claims myself.</code></pre>
+  <p>After the merge:</p>
+  <ul>
+    <li>Pull request #12 is merged. <code>main</code> has one commit for it, <code>Count each café's detractor comments under four themes (#12)</code>.</li>
+    <li>Issue #10 is closed by #12. Issue #11 has no open blocker, so it is the frontier, and #9 stays open until #11 is done too.</li>
+    <li>The comment on #12 holds the verdict and three follow-ups, ready to become issues of their own.</li>
+  </ul>
+
+  <div class="callout ds">
+    <p class="callout-title">Read it as a record</p>
+    <p>In the vocabulary of <a href="../lessons/0006-when-the-agent-opens-the-pull-request.html">lesson 6</a>, issue #10 is the <a href="../reference/glossary.html#task">task</a>, the agent's session is one trial, and pull request #12 is its outcome. The checks, the two-axis review and your own evidence are the <a href="../reference/glossary.html#grader">graders</a>, and the merge is your verdict. One trial is an anecdote. In <a href="../assignments.html#a3">assignment 3</a> you run several tickets this way and keep score.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Practise</p>
+    <p>The <a href="../tutor.html#evals">evals tutor</a> gives you an invented agent run: the issue, a summary of its session and the pull request it opened. You grade the outcome criterion by criterion, and compare what the agent claimed with what it ran.</p>
+  </div>
+
+  <p class="meta">Recorded on 7 December 2026 with Claude Code 2.1.337 running Claude Opus 5.5, Matt Pocock's skills plugin 1.3.1, git 2.52, GitHub CLI 2.100 and Python 3.14, in a private practice repository whose account's plan enforces rulesets there. Claude Code ran headless (<code>claude -p</code>), with auto memory off, and could not merge: <code>gh pr merge</code> was denied to it. Account and repository names are replaced. Fernhill Cafés is invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0004-red-green-required.html"><span>Demonstration 4</span>Red, then required, then green</a>
+    <a class="next" href="../assignments.html#a3"><span>Assignment 3</span>The agent opens the pull requests</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>
