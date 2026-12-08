@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6: When the agent opens the pull request · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="When a coding agent opens the pull request, the issue and the pull request become the records of an evaluation: task, trial, transcript, outcome and graders. How SWE-bench was built from issues and pull requests, where Claude Code keeps its transcripts, and how to grade an agent's pull request against its issue.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li class="past"></li><li class="past"></li><li class="past"></li><li class="past"></li><li class="past"></li><li aria-current="step"></li>
+  </ol>
+  <p class="eyebrow">Lesson 6 of 6 · about 14 minutes</p>
+  <h1>When the agent opens the pull request</h1>
+  <p class="lede">Hand Claude Code an issue and it can write the code, run the tests, push a branch and open the pull request. Your job moves from writing the evidence to weighing it. And the records you have learned to read this week turn out to be what an evaluation of the agent is made of.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Grade a pull request that an agent opened <strong>against its issue, not its green tick</strong>, and name each record in the vocabulary of <a href="../reference/glossary.html#eval">evals</a>.</p>
+  </div>
+
+  <h2 id="author">The agent as author</h2>
+  <p>With the GitHub CLI installed and signed in, <q><a href="https://code.claude.com/docs/en/best-practices">Claude will open pull requests and read review comments without any explanation from you.</a></q> So the <a href="../reference/glossary.html#agent">agent</a> now writes the code, the commit messages and the <a href="../reference/glossary.html#pull-request">pull request</a>'s body: everything you read to judge the work. If it opens the pull request with <code>gh pr create</code>, Claude Code also <q><a href="https://code.claude.com/docs/en/common-workflows">links the session to the PR</a></q>.</p>
+  <p>You move too, from author to judge. Anthropic's advice is to ask the agent for <q><a href="https://code.claude.com/docs/en/best-practices"><em>evidence</em>: the command it ran and its output, or the screenshot. <q>All tests pass</q> on its own tells you very little</a></q>. Its checklist for leaving a task to run on its own ends by asking <q>who signs off?</q> The answer: <q>a person approving the merge, the deploy, or anything else you can’t take back</q>.</p>
+  <p>Give the agent one issue per <a href="../reference/glossary.html#session">session</a>. AI Hero's guide to Pocock's <code>/implement</code> skill gives the rhythm: <q><a href="https://www.aihero.dev/skills-implement">clear context, implement one ticket, commit, clear again</a></q>. Anthropic, building agents for long jobs, found that asking for <q><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">work on only one feature at a time</a></q> was <q>critical to addressing the agent’s tendency to do too much at once</q>. The rule also keeps the records in step, one issue to one session to one pull request, which is what lets you use them as an evaluation.</p>
+  <p>Clearing the context has one catch. Claude Code's auto memory is <q><a href="https://code.claude.com/docs/en/memory">on by default in local sessions</a></q>, and while it is on, <q>the first 200 lines or 25KB of <code>MEMORY.md</code>, whichever comes first, load at session start</q>. A note one session saves about your project reaches the next session, which then starts with more than its issue. When this course was recorded, a session that set up Pocock's skills saved a note about what its user had accepted, and the note's one-line summary in <code>MEMORY.md</code> would have loaded into the next session. The course kit's <code>.claude/settings.json</code> turns auto memory off for the assignments' repository, so each session starts from its issue and <code>CLAUDE.md</code>.</p>
+
+  <h2 id="vocabulary">The records, in the vocabulary of evals</h2>
+  <p>Anthropic's guide <cite><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a></cite> (January 2026) defines an eval as <q>a test for an AI system: give an AI an input, then apply grading logic to its output to measure success</q>. Its terms map onto this week's records one for one.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>The guide's terms, and the records you already have</caption>
+      <thead><tr><th scope="col">Term</th><th scope="col">The guide's definition</th><th scope="col">This week's record</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="../reference/glossary.html#task">Task</a></th><td><q>a single test with defined inputs and success criteria</q></td><td>The issue, with its acceptance criteria</td></tr>
+        <tr><th scope="row"><a href="../reference/glossary.html#trial">Trial</a></th><td><q>Each attempt at a task is a trial.</q></td><td>One session working on that issue</td></tr>
+        <tr><th scope="row"><a href="../reference/glossary.html#transcript">Transcript</a></th><td><q>the complete record of a trial</q>, <q>also called a trace or trajectory</q></td><td>The session's log</td></tr>
+        <tr><th scope="row"><a href="../reference/glossary.html#outcome">Outcome</a></th><td><q>the final state in the environment at the end of the trial</q></td><td>The pull request's diff: the code as the session left it</td></tr>
+        <tr><th scope="row"><a href="../reference/glossary.html#grader">Grader</a></th><td><q>logic that scores some aspect of the agent’s performance</q></td><td>The checks, the review, and you</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The guide's example of an outcome fits pull requests exactly: <q>A flight-booking agent might say “Your flight has been booked” at the end of the transcript, but the outcome is whether a reservation exists in the environment’s SQL database.</q> A pull request that says <q>Closes #18</q> is the agent talking. What the diff actually changes is the outcome; the merge comes later, as your verdict on it. The guide's test of a task is the one <a href="0002-issues-an-agent-can-act-on.html">lesson 2</a> applied to acceptance criteria: <q>A good task is one where two domain experts would independently reach the same pass/fail verdict.</q></p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 214" role="img" aria-label="The loop of one issue as five boxes in a row, joined by arrows: issue, session, pull request, checks with review and you, and merge. Above them, in the vocabulary of evaluation: the issue is the task; the session is the trial; the pull request, as the session left it, is the outcome; the checks, the review and you are the graders. Above the merge: your verdict, given after grading. Below the session is a box for the session log, kept as JSONL for 30 days, named the transcript, or trace. A dashed arrow labelled writes runs from the session to its log, and another, labelled claude --from-pr, runs from the pull request to the log.">
+      <defs>
+        <marker id="l6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <text class="t-accent" x="44" y="15" text-anchor="middle">task</text>
+      <text class="t-accent" x="142" y="15" text-anchor="middle">trial</text>
+      <text class="t-accent" x="338" y="15" text-anchor="middle">graders</text>
+      <text class="t-accent" x="240" y="15" text-anchor="middle">outcome</text>
+      <text class="t-small" x="436" y="15" text-anchor="middle">your verdict</text>
+      <rect class="m-issue" x="2" y="24" width="84" height="50" rx="6"/>
+      <text x="44" y="54" text-anchor="middle">Issue</text>
+      <path class="line" d="M86 49H97" marker-end="url(#l6-arrow)"/>
+      <rect class="m-branch" x="100" y="24" width="84" height="50" rx="6"/>
+      <text x="142" y="54" text-anchor="middle">Session</text>
+      <path class="line" d="M184 49H195" marker-end="url(#l6-arrow)"/>
+      <rect class="m-pr" x="198" y="24" width="84" height="50" rx="6"/>
+      <text x="240" y="46" text-anchor="middle">Pull</text>
+      <text x="240" y="62" text-anchor="middle">request</text>
+      <path class="line" d="M282 49H293" marker-end="url(#l6-arrow)"/>
+      <rect class="m-checks" x="296" y="24" width="84" height="50" rx="6"/>
+      <text x="338" y="46" text-anchor="middle">Checks,</text>
+      <text x="338" y="62" text-anchor="middle">review, you</text>
+      <path class="line" d="M380 49H391" marker-end="url(#l6-arrow)"/>
+      <rect class="m-merge" x="394" y="24" width="84" height="50" rx="6"/>
+      <text x="436" y="54" text-anchor="middle">Merge</text>
+      <text class="t-small" x="44" y="90" text-anchor="middle">its criteria</text>
+      <text class="t-small" x="338" y="90" text-anchor="middle">code, model, you</text>
+      <text class="t-small" x="436" y="90" text-anchor="middle">after grading</text>
+      <path class="line dashed" d="M142 74V116" marker-end="url(#l6-arrow)"/>
+      <text class="t-small" x="148" y="100">writes</text>
+      <path class="line dashed" d="M240 74V141H210" marker-end="url(#l6-arrow)"/>
+      <text class="t-small" x="248" y="112">claude --from-pr</text>
+      <rect class="box" x="76" y="118" width="132" height="46" rx="6"/>
+      <text x="142" y="137" text-anchor="middle">Session log</text>
+      <text class="t-small" x="142" y="154" text-anchor="middle">JSONL, kept 30 days</text>
+      <text class="t-accent" x="142" y="182" text-anchor="middle">transcript, or trace</text>
+      <text class="t-small" x="240" y="206" text-anchor="middle">In accent: what an evaluation calls each record.</text>
+    </svg>
+    <figcaption>Where an evaluation attaches to the loop. The terms are from Anthropic's <cite>Demystifying evals for AI agents</cite>; the drawing is ours. Thirty days is Claude Code's default, and you can change it.</figcaption>
+  </figure>
+
+  <p>The mapping is not a stretch: the best-known benchmark for coding agents was built from these records. <a href="../reference/glossary.html#swe-bench">SWE-bench</a> collected <q><a href="https://arxiv.org/abs/2310.06770">2,294 software engineering problems drawn from real GitHub issues and corresponding pull requests across 12 popular Python repositories</a></q>. Its authors kept merged pull requests that resolved an issue and changed the tests. Tests that failed before the merge and passed after it check that the fix works: the fail-to-pass tests. Tests that passed both before and after guard against breakage: the <a href="../reference/glossary.html#pass-to-pass">pass-to-pass</a> tests. The model is given <q>an issue text description and a complete codebase</q>, and its fix counts only if every one of those tests passes.<span class="snref"></span><span class="sidenote">The paper's appendix: <q>a task is considered solved if all tests across FAIL_TO_PASS and PASS_TO_PASS pass</q>. Quoted from version 3 of the paper (ICLR 2024).</span> An issue, its merged pull request and its tests make an eval task. Your own repository's history is raw material for evaluating your own agent.</p>
+
+  <h2 id="path">Grade the outcome, and read the path</h2>
+  <p>Two sentences in the guide pull against each other, and you need both. One: <q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">it’s often better to grade what the agent produced, not the path it took</a></q>, because agents <q>regularly find valid approaches that eval designers didn’t anticipate</q>, and a grader that checks the steps would mark them down. The other: <q>You won't know if your graders are working well unless you read the transcripts and grades from many trials.</q></p>
+  <p>So score the outcome, and read the transcript for two other reasons. It checks the score, because a green check can pass a wrong fix or fail a right one. And it shows what the pull request leaves out: the moment the agent met something the issue did not cover, and decided for you.</p>
+  <p>The guide uses <q>trace</q> as another name for the transcript. In engineering, a <a href="../reference/glossary.html#trace">trace</a> is a different object. In OpenTelemetry, the open standard for tracing software, <q><a href="https://opentelemetry.io/docs/specs/otel/overview/">a Trace can be thought of as a directed acyclic graph (DAG) of Spans, where the edges between Spans are defined as parent/child relationship</a></q>, and <q>A span represents an operation within a transaction.</q> It is the DAG of <a href="0005-dependency-diagrams.html">lesson 5</a>, with operations in place of issues. Claude Code can produce both. Its OpenTelemetry traces are off by default; switched on, <q><a href="https://code.claude.com/docs/en/monitoring-usage">Each user prompt starts a <code>claude_code.interaction</code> root span</a></q>, with API calls and tool calls as its children. The transcript it keeps regardless.</p>
+  <p>Claude Code <q><a href="https://code.claude.com/docs/en/common-workflows">saves every conversation locally</a></q>: one JSONL file per session, at <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code>, with a line for each message, tool call and result.<span class="snref"></span><span class="sidenote">The format <q><a href="https://code.claude.com/docs/en/sessions">is internal to Claude Code and changes between versions</a></q>, so a script that reads it can break on any release. A transcript also holds <q><a href="https://code.claude.com/docs/en/claude-directory">the system prompt, tool definitions, and parameters</a></q> of the requests, so read one before you share it.</span> The files are plaintext, kept <q><a href="https://code.claude.com/docs/en/data-usage">for 30 days by default</a></q>, and the clean-up <q><a href="https://code.claude.com/docs/en/settings-reference">deletes transcripts without showing a message</a></q>. In a session, <code>/export</code> with a filename writes <q><a href="https://code.claude.com/docs/en/sessions">a rendered transcript for a person to read</a></q>, and <code>claude --from-pr 1234</code> leads back from the evidence to the trace: it <q>Opens the session picker filtered to sessions linked to that pull request</q>. To grade a pull request next month, export its session today. The transcript goes after 30 days; the issue, the commits and the pull request stay. That lasting record is what this course means by <q>the history is the trace</q>.</p>
+
+  <h2 id="graders">Three graders, two axes</h2>
+  <p>The guide sorts graders into three kinds, code-based, model-based and human, and all three meet on an agent's pull request. Anthropic's platform documentation weighs them. Code, which is what the <a href="../reference/glossary.html#check">checks</a> are: <q><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">Fastest and most reliable, extremely scalable, but also lacks nuance</a></q>. A model: <q>Fast and flexible, scalable and suitable for complex judgment</q>, with the advice <q>Test to ensure reliability first, then scale</q>. A person: <q>Most flexible and high quality, but slow and expensive. Avoid if possible.</q> This course keeps a person as the last grader all the same, as Claude Code's guidance does when it asks who signs off: <q><a href="https://code.claude.com/docs/en/best-practices">a person approving the merge</a></q>.</p>
+  <p>Pocock's <code>code-review</code> skill, which assignment 3 runs as <code>/mattpocock-skills:code-review</code>, is a model grader built around an idea worth keeping. It <a href="../reference/glossary.html#review">reviews</a> on two axes, with two sub-agents run <q><a href="https://github.com/mattpocock/skills/blob/b2fb441/skills/engineering/code-review/SKILL.md">so they don't pollute each other's context</a></q>. <strong>Standards</strong> asks whether the code follows the repository's documented coding standards. <strong>Spec</strong> asks: <q>does the code faithfully implement the originating issue / spec?</q> The two fail independently: <q>Code that follows every standard but implements the wrong thing → Standards pass, Spec fail.</q> The Spec reviewer finds the issue from references such as <code>Closes #45</code> in the commit messages, and reports what is missing, what nobody asked for, and what looks done but is wrong, quoting <q>the spec line for each finding</q>.</p>
+  <p>None of these graders is the verdict on its own. The checks are the first evaluation, the review is the second, and you, reading against the issue, are the last. Later in the course you evaluate agents with traces and evals, in the vocabulary of this lesson, and there one trial is not enough, because <q>model outputs vary between runs</q>. That brings the week's argument full circle: the issue is the spec, the pull request is the evidence, the checks are the first evaluation, and the history is the trace.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>Grading an agent's pull request is model evaluation with a very small test set. The issue is a labelled example: an input and the behaviour you expect. Fail-to-pass and pass-to-pass tests split that behaviour the way you would check a model update, on the cases it should now get right and on the ones it already got right. Repeated trials are repeated runs of a stochastic model. Claude Code's runner for testing plugins, <code>claude plugin eval</code>, runs each case three times by default, and says why: <q><a href="https://code.claude.com/docs/en/plugin-evals">One run of a non-deterministic agent tells you little</a></q>. The analogy breaks at the label. A dataset's labels are fixed before you look. An issue's acceptance criteria are often incomplete, and an agent can meet every one and still build the wrong thing, so part of grading is noticing what the label left out.</p>
+  </div>
+
+  <div class="reveal" id="l6-grade" data-min-chars="150">
+    <p class="reveal-title">Your turn: grade one pull request</p>
+    <p>An invented case. An allotment society works out its members' rents with a small Python tool, which has this issue:</p>
+    <blockquote>
+      <p><strong>#18 Work out each plot's rent for the year.</strong> Acceptance criteria: (1) a plot's rent is its area in square metres times the rate per square metre; (2) a plot let part-way through the year pays only for the whole months left; (3) members aged 65 or over on 1 April pay half.</p>
+    </blockquote>
+    <p>Claude Code worked on it in one session and opened pull request #19. Its body reads: <q>Adds plot rents. Closes #18. How I checked: pytest, 14 passed.</q> The checks are green. Here is an excerpt of the session, shortened:</p>
+<pre><code>&gt; Work on issue #18. Follow CLAUDE.md.
+  Fetched #18: Work out each plot's rent for the year
+  Ran pytest tests/test_rents.py: 2 failed, 9 passed
+  KeyError: 'area'. The CSV header is "Area (m2)". Fixed.
+  Ran pytest: 14 passed
+  Plot 23 was let on 15 June. Part-year lets are rare, so I will
+  charge it the full year and leave part-year rents for a
+  follow-up.
+  The issue does not say how to round. Rounding each rent to the
+  nearest pound.
+  Ran gh pr create: #19 "Plot rents"</code></pre>
+    <p>Before you read on, grade each acceptance criterion as met, not met or cannot tell, and say what told you. Then say what the transcript shows that the pull request does not, whether anything in the path counts against the agent, and what you would send back.</p>
+    <label for="l6-answer">Your grades, and what you would send back</label>
+    <textarea id="l6-answer" rows="7"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few sentences. Producing an answer first is what makes the worked one stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong>(1) Cannot tell yet, though the signs are good.</strong> The checks are green and the session ran the whole suite. Look in the diff for a test that would fail if the area or the rate were used wrongly. If there is one, grade it met: that is evidence, not a claim.</p>
+      <p><strong>(2) Not met.</strong> The transcript shows the agent meeting a plot let in June and charging it the full year. The body does not mention it, and <q>Closes #18</q> would close the issue on merge with a criterion unmet.</p>
+      <p><strong>(3) Cannot tell.</strong> Nothing above mentions members' ages or the half rent. Ask for the test, or for the command and its output.</p>
+      <p><strong>What only the transcript shows:</strong> the dropped criterion, and a decision the issue left open. Whether rents round to the nearest pound, round down, or keep their pence is the society's rule to give, not the agent's, and not yours.</p>
+      <p><strong>The path:</strong> the first test run failed on a column name, and the agent fixed it. That is not a fault. Grade the outcome, not the path.</p>
+      <p><strong>Send back:</strong> a review comment that asks for changes. Your account opened the pull request, so Approve is closed to you, and GitHub's documentation does not promise Request changes either. Either implement part-year rents, or take out <q>Closes #18</q> so the issue stays open. Ask for a test for (3). Put the rounding question to the society, in the issue, where the answer will be kept. The checks passed it; the Spec axis of a review would fail it, quoting criterion (2).</p>
+      <p>Judge your own. Did you grade against the three criteria rather than the green tick? Did you use the transcript to find what the body left out, without marking the agent down for its first failed run? Did you notice what <q>Closes #18</q> would do?</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 10 minutes</p>
+    <p><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic, <cite>Demystifying evals for AI agents</cite></a> (January 2026), from the start to the end of <q>Evaluating coding agents</q>. It sets out the vocabulary of this lesson, the three kinds of grader with their strengths and weaknesses, and how coding agents are graded. Keep the rest for the weeks on evals.</p>
+    <p>Bear in mind who is speaking. Anthropic makes Claude Code and the models it evaluates, and its examples come from its own work. The post is not always consistent: one passage says models went from 40% to more than 80% on SWE-bench Verified in a year, another that scores started at 30%. Read it for the method and the words, and check a number before you repeat it.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Anything unclear? Ask. Take the <a href="../tutor.html#evals">evals prompt</a> from the AI tutor page into a chat, paste in an issue and the pull request that answered it, and grade it criterion by criterion with the tutor asking for the evidence behind each grade. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>; keep the <a href="../reference/cheat-sheet.html">cheat sheet</a> open for the commands.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Seven questions, from memory. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-6",
+  "questions": [
+    {
+      "id": "l6-q1",
+      "prompt": "You run Claude Code three times on the same issue, each time in a fresh session. In the vocabulary of evals, what are the three sessions?",
+      "options": ["Three tasks with one trial", "Three graders for one outcome", "Three trials of one task", "Three outcomes of one grader"],
+      "answer": 2,
+      "why": "The issue is the task. Each attempt at it is a trial, and because model outputs vary between runs, one trial tells you little about how often the agent succeeds."
+    },
+    {
+      "id": "l6-q2",
+      "prompt": "At the end of a session the agent writes: 'Reservation added, all tests pass.' In the guide's terms, what is that sentence?",
+      "options": ["Part of the transcript", "The outcome, already verified", "A grader's final verdict", "The task's success criteria"],
+      "answer": 0,
+      "why": "What the agent says is part of the transcript. The outcome is the state of things afterwards: in the guide's example, whether a reservation exists in the database, not the message saying so."
+    },
+    {
+      "id": "l6-q3",
+      "prompt": "In SWE-bench, what is a pass-to-pass test for?",
+      "options": ["Checking that the fix works", "Checking how fast it ran", "Checking the issue is clear", "Checking that nothing else broke"],
+      "answer": 3,
+      "why": "Fail-to-pass tests failed before the pull request and pass after it, so they show that the fix works. Pass-to-pass tests passed before and must still pass, so they show that nothing that worked has broken."
+    },
+    {
+      "id": "l6-q4",
+      "prompt": "If you should grade what the agent produced, not the path it took, why read the transcripts at all?",
+      "options": ["To score each step the agent took", "To check the graders got it right", "To count how many tokens it used", "To copy the agent's best commands later"],
+      "answer": 1,
+      "why": "A grader can pass a wrong fix or fail a right one, and the transcript shows which. It also shows decisions that the pull request leaves out. You still score the outcome."
+    },
+    {
+      "id": "l6-q5",
+      "prompt": "Pocock's code-review skill reports 'Standards pass, Spec fail'. What does that mean?",
+      "options": ["Messy code that builds the right thing", "Code that the checks have not run", "Clean code that builds the wrong thing", "Clean code that fails one required check"],
+      "answer": 2,
+      "why": "The two axes are independent. Standards asks whether the code follows the repository's standards; Spec asks whether it does what the issue asked. Code can pass one and fail the other."
+    },
+    {
+      "id": "l6-q6",
+      "prompt": "You plan to grade an agent's pull request in five weeks' time. What should you do today?",
+      "options": ["Ask the agent to remember the session", "Leave the session open until that day", "Nothing: GitHub keeps a copy of transcripts", "Export the session's transcript to a file"],
+      "answer": 3,
+      "why": "The transcript is on your machine, not on GitHub, and Claude Code deletes transcripts after 30 days by default, without a message. /export writes the session to a file that you keep."
+    },
+    {
+      "id": "l6-q7",
+      "prompt": "Why give an agent one issue per session?",
+      "options": ["So the pull request needs no body", "So each transcript records exactly one task", "So the agent never needs to commit", "So the review can be skipped later"],
+      "answer": 1,
+      "why": "One issue, one session, one pull request: then each transcript is the record of one trial of one task. Anthropic also found that one feature at a time curbs an agent's tendency to do too much at once."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: which record is the task, the trial, the transcript, the outcome and the graders, and why do you read transcripts if you grade the outcome?</p>
+  </section>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals. The allotment society, its issue, the pull request and the session excerpt are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0005-dependency-diagrams.html"><span>Lesson 5</span>Dependency diagrams</a>
+    <a class="next" href="../assignments.html"><span>Next</span>The three assignments</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

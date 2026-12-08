@@ -1,0 +1,10 @@
+[project]
+name = "pulse"
+version = "0.1.0"
+description = "Weekly customer pulse for Fernhill Cafés, an invented chain of cafés."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

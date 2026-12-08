@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="The loop from issue to merge on one page: the git and gh commands for each stage, an issue template, a pull request template, a review checklist, the CI workflow, and the eval table.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html" aria-current="true">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose wide">
+  <p class="eyebrow">Reference · prints on two pages</p>
+  <h1>Cheat sheet</h1>
+  <p class="lede">The loop on one page, stage by stage, with the commands, the templates and the questions to ask at each step. Keep it open during the assignments.</p>
+
+  <h2 id="loop">The loop</h2>
+  <ol class="modes-strip four wide">
+    <li class="issue"><strong>1. Issue: the spec</strong>What was asked, who asked, and what counts as done. <em>Leaves you with:</em> acceptance criteria someone else could check.</li>
+    <li class="branch"><strong>2. Branch: the work</strong>One branch per issue, cut from an up-to-date <code>main</code>. <em>Leaves you with:</em> commits that each point back to the issue.</li>
+    <li class="pr"><strong>3. Pull request: the evidence</strong>What changed, why, and how you checked. <em>Leaves you with:</em> a claim for each criterion, and the evidence behind it.</li>
+    <li class="checks"><strong>4. Checks, review, merge</strong>Checks first, then a person against the criteria. <em>Leaves you with:</em> a squash commit on <code>main</code> and a closed issue.</li>
+  </ol>
+  <p class="meta">The issue is the spec, the pull request is the evidence, the checks are the first evaluation, and the history is the trace. Green is necessary, not sufficient.</p>
+
+  <h2 id="commands">Commands, stage by stage</h2>
+  <div class="sheet wide">
+    <section class="sheet-card issue" aria-labelledby="cs-issue">
+      <h3 id="cs-issue">Issue</h3>
+      <pre><code>gh issue create --title "Bug: ..." \
+  --label bug --body-file issue.md
+gh issue list
+gh issue view 12
+gh issue view 12 --comments
+gh issue edit 12 --add-label bug
+gh issue comment 12 --body "..."
+gh issue close 12 --reason "not planned"</code></pre>
+      <p><code>--template</code> only works when you answer prompts. Scripts and agents use <code>--body-file</code>.</p>
+    </section>
+
+    <section class="sheet-card branch" aria-labelledby="cs-branch">
+      <h3 id="cs-branch">Branch and commit</h3>
+      <pre><code>git switch main
+git pull
+git switch -c 12-short-slug
+git status
+git diff
+git add path/to/file
+git commit -m "Say what changed" -m "Refs #12"
+git push -u origin 12-short-slug
+git log --oneline --graph --all</code></pre>
+      <p>Read <code>git diff</code> before every commit. Only what the issue asked for belongs in it.</p>
+    </section>
+
+    <section class="sheet-card pr" aria-labelledby="cs-pr">
+      <h3 id="cs-pr">Pull request</h3>
+      <pre><code>gh pr create --title "..." --body-file pr.md
+gh pr view
+gh pr diff --name-only
+gh pr checkout 13
+gh pr review 13 --comment --body-file review.md
+gh pr edit 13 --body-file pr.md
+gh pr update-branch 13</code></pre>
+      <p>Start the body with <code>Closes #12</code>. It closes the issue only if the pull request targets the default branch.</p>
+    </section>
+
+    <section class="sheet-card checks" aria-labelledby="cs-checks">
+      <h3 id="cs-checks">Checks and merge</h3>
+      <pre><code>gh pr checks --watch
+gh run list --limit 5
+gh run view --log-failed
+gh pr merge --squash --delete-branch
+gh issue view 12
+git switch main
+git pull</code></pre>
+      <p>A red check: read the failing step's log, reproduce it locally, fix it on the same branch, push.</p>
+    </section>
+  </div>
+
+  <h2 id="templates">Templates</h2>
+  <div class="sheet wide">
+    <section class="sheet-card issue" aria-labelledby="cs-bug">
+      <h3 id="cs-bug">A bug report</h3>
+      <ol>
+        <li><strong>Title:</strong> what is wrong, not how to fix it.</li>
+        <li><strong>What happened:</strong> the output, quoted. Who saw it.</li>
+        <li><strong>What should happen:</strong> the rule or the request, quoted.</li>
+        <li><strong>Steps to reproduce:</strong> commands a stranger can run.</li>
+        <li><strong>Acceptance criteria:</strong> 3 to 5 checkboxes, each checkable by running something. Include the boundary case.</li>
+        <li><strong>Out of scope:</strong> what the fix must not change.</li>
+        <li><strong>Who reported it:</strong> name, date, their words.</li>
+      </ol>
+      <p><strong>The stranger test.</strong> Could someone outside the conversation, person or agent, do it from this alone, and know when they had finished?</p>
+    </section>
+
+    <section class="sheet-card pr" aria-labelledby="cs-body">
+      <h3 id="cs-body">A pull request body</h3>
+      <pre><code>Closes #12
+
+## What changed
+## Why
+## How I checked
+- the command, and what it printed
+- the failing test before; the run after
+## Acceptance criteria
+- [x] only with evidence above</code></pre>
+      <p>"All tests pass" on its own tells a reviewer very little. Show the command and its output.</p>
+    </section>
+
+    <section class="sheet-card checks" aria-labelledby="cs-review">
+      <h3 id="cs-review">Review against the issue</h3>
+      <ol>
+        <li>Read the issue's criteria before the diff.</li>
+        <li>For each criterion: what in the diff meets it, and what evidence shows it?</li>
+        <li>Read every changed test, not only the new ones. Was an expected value edited?</li>
+        <li>Look for the boundary: exactly the threshold, empty input, the first and last case.</li>
+        <li>Check each claim and each tick in the body.</li>
+        <li>Anything outside the issue? Ask for it to be removed.</li>
+      </ol>
+      <p>Each finding: the criterion or rule, the evidence, and the fix.</p>
+    </section>
+
+    <section class="sheet-card checks" aria-labelledby="cs-yaml">
+      <h3 id="cs-yaml">A job that needs another</h3>
+      <pre><code>jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps: ...
+  report:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps: ...</code></pre>
+      <p>Each job is a check named after it. Require them with a ruleset on <code>main</code>: <em>Require a pull request before merging</em>, plus required status checks.</p>
+    </section>
+  </div>
+
+  <h2 id="planning">Dependencies and agents</h2>
+  <div class="sheet wide">
+    <section class="sheet-card issue" aria-labelledby="cs-deps">
+      <h3 id="cs-deps">A dependency map</h3>
+      <pre><code>```mermaid
+flowchart LR
+  A[First slice] --> B[Next slice]
+  A --> C[Another slice]
+```
+gh issue create --parent 20 --blocked-by 21 ...
+gh issue edit 23 --add-blocked-by 22
+gh issue view 20 --json subIssues</code></pre>
+      <p><code>A --> B</code>: A blocks B. Each issue is a slice that works end to end. No cycles; work the frontier.</p>
+    </section>
+
+    <section class="sheet-card merge" aria-labelledby="cs-agent">
+      <h3 id="cs-agent">Directing the agent</h3>
+      <ol>
+        <li>One issue per session: <code>git switch main</code>, <code>git pull</code>, then <code>claude</code>.</li>
+        <li><code>Work on issue #12. Follow CLAUDE.md.</code></li>
+        <li>Read each command before you allow it.</li>
+        <li>Review with <code>/mattpocock-skills:code-review main</code> and against the criteria yourself.</li>
+        <li><code>/export evals/traces/issue-12.txt</code> before you leave.</li>
+        <li>You merge.</li>
+      </ol>
+    </section>
+
+    <section class="sheet-card merge" aria-labelledby="cs-eval">
+      <h3 id="cs-eval">The eval table</h3>
+      <p>One row per pull request the agent opened:</p>
+      <p class="template">ticket · PR · criteria met (n of m) · checks green · stayed in scope · claims true · two-axis review found · your verdict · your minutes · evidence</p>
+      <p>Then: first-submission pass rate, the most common failure, and the one change to the tickets or <code>CLAUDE.md</code> that would prevent it.</p>
+    </section>
+  </div>
+
+  <p class="meta">Terms are in the <a href="glossary.html">glossary</a>. Commands were checked against git 2.56 and GitHub CLI 2.106 on 7 December 2026.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="../index.html"><span>Back</span>Course home</a>
+    <a class="next" href="glossary.html"><span>Reference</span>Glossary</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

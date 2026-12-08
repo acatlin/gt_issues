@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: Issues an agent can act on · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="What a GitHub issue holds (title, body, labels, assignees, type), why it must make sense to someone who was not in the conversation, acceptance criteria that two people would check the same way, bug reports against change requests, and issue forms in YAML with their limits. SWE-bench Verified shows how common vague issues are. With an exercise in rewriting one.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li class="past"></li><li aria-current="step"></li><li></li><li></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 2 of 6 · about 15 minutes</p>
+  <h1>Issues an agent can act on</h1>
+  <p class="lede">A teammate who was in the meeting can fill the gaps in an issue. An agent starting a fresh session was not there: it fills them with guesses and carries on. This lesson is about issues that someone outside the conversation can act on, and check.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Rewrite a vague request as an issue that someone who was not there could act on, with <strong>acceptance criteria that two people would check the same way</strong>.</p>
+  </div>
+
+  <h2 id="anatomy">What an issue holds</h2>
+  <p>GitHub's definition of an <a href="../reference/glossary.html#issue">issue</a> is short: <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues">You can create issues in your repository to plan, discuss, and track work.</a></q> Each issue gets a number, which this course puts in branch names and <a href="../reference/glossary.html#closing-keyword">closing keywords</a>, and has five parts.</p>
+  <ul>
+    <li><strong>Title.</strong> The request in one line, which is what people see in a list. Say what is wrong or wanted, not <q>Bug</q> or <q>Urgent</q>.</li>
+    <li><strong>Body.</strong> Markdown, as long as it needs to be. The work is done from the body, so the rest of this lesson is about it.</li>
+    <li><strong><a href="../reference/glossary.html#label">Labels</a>.</strong> Tags for sorting. A new repository starts with ten, among them <code>bug</code>, <q>Indicates an unexpected problem or unintended behavior</q>, and <code>enhancement</code>, <q>Indicates new feature requests</q> (<a href="https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels">Managing labels</a>).</li>
+    <li><strong>Assignees.</strong> The people doing the work, assigned <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues">to make it clear who is working on an issue</a></q>.</li>
+    <li><strong>Type.</strong> A broad kind, from a list the account's owner can edit. The <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-types">defaults</a> are <q>task, bug, and feature</q>, and personal accounts have had types since <a href="https://blog.github.com/changelog/2026-11-11-issue-types-and-fields-are-available-for-personal-accounts/">November 2026</a>.</li>
+  </ul>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 300" role="img" aria-label="A sketch of a GitHub issue. Title: number 21, cancelled journeys counted as on time. The body has four headed parts. What happens now: a cancelled journey counts as on time, so route 4 showed 98 per cent on time last week. What should happen: count them as not on time, decided by Dana in operations. Acceptance criteria, three tick boxes: a cancelled journey never counts as on time; one on time, one late and one cancelled give 33.3 per cent; all existing tests still pass. Out of scope: the 5-minute rule for late, and the charts. A sidebar lists assignees, no one yet; labels, bug; and type, Bug.">
+      <rect class="m-issue" x="1" y="1" width="478" height="298" rx="8"/>
+      <text class="t-title" x="16" y="32">#21 Cancelled journeys counted as on time</text>
+      <rect class="box" x="12" y="48" width="320" height="240" rx="4"/>
+      <text class="t-strong" x="24" y="72">What happens now</text>
+      <text class="t-small" x="24" y="90">A cancelled journey counts as on time, so</text>
+      <text class="t-small" x="24" y="106">route 4 showed 98% on time last week.</text>
+      <text class="t-strong" x="24" y="132">What should happen</text>
+      <text class="t-small" x="24" y="150">Count them as not on time (Dana, operations).</text>
+      <text class="t-strong" x="24" y="176">Acceptance criteria</text>
+      <rect class="box-plain" x="24" y="186" width="9" height="9" rx="1"/>
+      <text class="t-small" x="40" y="195">A cancelled journey never counts as on time</text>
+      <rect class="box-plain" x="24" y="204" width="9" height="9" rx="1"/>
+      <text class="t-small" x="40" y="213">1 on time, 1 late, 1 cancelled gives 33.3%</text>
+      <rect class="box-plain" x="24" y="222" width="9" height="9" rx="1"/>
+      <text class="t-small" x="40" y="231">All existing tests still pass</text>
+      <text class="t-strong" x="24" y="256">Out of scope</text>
+      <text class="t-small" x="24" y="274">The 5-minute rule for late; the charts.</text>
+      <text class="t-small" x="346" y="72">Assignees</text>
+      <text x="346" y="90">No one yet</text>
+      <path class="line" d="M346 106H466"/>
+      <text class="t-small" x="346" y="128">Labels</text>
+      <rect class="box-accent" x="346" y="136" width="40" height="20" rx="10"/>
+      <text class="t-small" x="366" y="150" text-anchor="middle">bug</text>
+      <path class="line" d="M346 172H466"/>
+      <text class="t-small" x="346" y="194">Type</text>
+      <text x="346" y="212">Bug</text>
+    </svg>
+    <figcaption>The parts of an issue, sketched. The sidebar helps people sort and find issues; the body is what the work is done from. The layout follows GitHub's issue page loosely, and the issue is invented.</figcaption>
+  </figure>
+
+  <h2 id="outside">Written for someone who was not there</h2>
+  <p>Whoever acts on an issue was usually not in the conversation that produced it: you in a month, a teammate, or an <a href="../reference/glossary.html#agent">agent</a> starting a fresh <a href="../reference/glossary.html#session">session</a>. A person can come back and ask; an agent running unattended has nobody to ask. Claude Code's guide puts the cost plainly: while you watch, a missing piece of context costs a message or two, but <q><a href="https://code.claude.com/docs/en/best-practices">In a run you started before going to bed, nobody tells it, and you find out the next morning that it spent the whole night building on the wrong assumption.</a></q></p>
+  <p>Matt Pocock's triage skill has a label for issues an agent can take on alone: <code>ready-for-agent</code>, <q><a href="https://github.com/mattpocock/skills/blob/b2fb441/skills/engineering/setup-matt-pocock-skills/triage-labels.md">Fully specified, ready for an AFK agent</a></q>, meaning one that works with you away from the keyboard. His <a href="https://github.com/mattpocock/skills/blob/b2fb441/skills/engineering/triage/AGENT-BRIEF.md">guide to writing such issues</a> asks for the current and the desired behaviour, testable acceptance criteria and what is out of scope. It also warns that <q>The issue may sit in <code>ready-for-agent</code> for days or weeks</q>, so <q>Don't reference file paths: they go stale</q>. Describe behaviour instead.</p>
+  <p>How often do real issues fall short? <a href="../reference/glossary.html#swe-bench">SWE-bench</a>, a benchmark built from 2,294 GitHub issues in 12 popular Python projects, gives a measure. Each issue was fixed by a merged <a href="../reference/glossary.html#pull-request">pull request</a> that also changed the tests. <q><a href="https://arxiv.org/abs/2310.06770">A model is given an issue text description and a complete codebase</a></q>, and the project's tests, the new ones included, judge its patch. In 2024 OpenAI had 93 software developers experienced in Python screen 1,699 of the tasks. They scored each issue from 0, <q>well-specified and it is clear what is required for a successful solution</q>, to 3, <q>almost impossible to understand what you are being asked to do without further information</q>, and found that <q><a href="https://openai.com/index/introducing-swe-bench-verified/">38.3% of samples were flagged for underspecified problem statements</a></q>.<span class="snref"></span><span class="sidenote">Each issue had three annotators and kept the highest score, so one doubter was enough; OpenAI calls its filtering <q>likely to be overzealous</q>. The issues came from popular projects and had all been fixed. Read 38.3% as a sign that vague issues are common even there, not as a general rate.</span></p>
+  <p>Vague issues do double damage: the agent has to guess, and the evaluation goes wrong too. The same review flagged 61.1% of tasks for <q>unit tests that may unfairly mark valid solutions as incorrect</q>. On SWE-bench Verified, 500 tasks drawn from those that passed, GPT-4o in the best open-source setup solved 33.2%, twice its 16% on the original. OpenAI concluded that the original <q>underestimates model capabilities</q>. An <a href="../reference/glossary.html#eval">evaluation</a> is only as fair as the spec it grades against, and for an agent the spec is the issue.</p>
+
+  <h2 id="criteria">Acceptance criteria that can be checked</h2>
+  <p>An <a href="../reference/glossary.html#acceptance-criteria">acceptance criterion</a> says what will be true when the work is done, in a form someone can check. Pocock's guide wants <q>concrete, testable acceptance criteria</q>, and adds: <q>Each criterion should be independently verifiable.</q> Anthropic's article on evaluating agents gives a test to apply to each one: <q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">A good task is one where two domain experts would independently reach the same pass/fail verdict.</a></q></p>
+  <div class="table-wrap">
+    <table>
+      <caption>The same intentions, written to be checked</caption>
+      <thead><tr><th scope="col">Instead of</th><th scope="col">Write</th></tr></thead>
+      <tbody>
+        <tr><td><q>The on-time figure should be accurate.</q></td><td>A cancelled journey never counts as on time.</td></tr>
+        <tr><td><q>Handle cancellations properly.</q></td><td>One on-time, one late and one cancelled journey give 33.3% on time.</td></tr>
+        <tr><td><q>Make the report faster.</q></td><td>The weekly report runs in under ten seconds on the office laptop.</td></tr>
+        <tr><td><q>Don't break anything.</q></td><td>All existing tests still pass.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A worked example, like the second row, is the most useful kind. It turns straight into <q>a failing test it has to turn green</q>, one of the ways Claude Code's guide offers to tell an unattended agent what done looks like.</p>
+  <p>Bug reports and change requests need different things. In a bug report the current behaviour is wrong, so say what happened, what you expected, and how to make it happen again. GitHub's <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms">example bug form</a> asks <q>What happened?</q> and <q>what did you expect to happen?</q> In a change request the current behaviour is fine, and what matters is who needs what, and why. Pocock's template serves both with the same two headings, current and desired behaviour: <q>For bugs, this is the broken behavior. For enhancements, this is the status quo the feature builds on.</q></p>
+  <p>Then say what is out of scope, which <q>prevents the agent from gold-plating or making assumptions about adjacent features</q>. Scope is something, in Claude Code's words, <q>only you know</q>. Some requests also hide a decision that belongs to the customer. Does a cancelled journey count as not on time, or drop out of the figure? The table's second row gives 33.3% one way and 50% the other. Do not guess: ask, then write down the answer and who gave it, as the issue in the figure does.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>An issue is an annotation guideline for a single item. When two annotators label the same item differently, you fix the guideline, not the annotators, and OpenAI's reviewers were in effect scoring guidelines. Acceptance criteria are the labels, written before anyone builds, as you would fix the metric and its threshold before training. The analogy breaks at the numbers. A guideline is tried on hundreds of items, and its ambiguity shows up as a statistic you can measure. An issue is read once, by one reader, and its ambiguity shows up only as the wrong build. You cannot average it away: you have to ask.</p>
+  </div>
+
+  <h2 id="forms">Issue forms ask for the structure</h2>
+  <p>A repository can ask for this structure up front. An <a href="../reference/glossary.html#issue-form">issue form</a> is a YAML file in <code>.github/ISSUE_TEMPLATE/</code>, kept on the <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates">default branch</a>, that GitHub shows as a web form. When someone fills it in, <q><a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms">their responses for each input are converted to markdown and added to the body of an issue</a></q>. It must begin with <code>name</code>, <code>description</code> and <code>body</code>, and the body lists fields of six kinds: <code>markdown</code>, <code>textarea</code>, <code>input</code>, <code>dropdown</code>, <code>checkboxes</code> and <code>upload</code>. A form for the bus company might start like this:</p>
+  <pre><code>name: Wrong figure
+description: A number in a report that looks wrong.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Which figure, in which report, and what did it say?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and why?
+    validations:
+      required: true</code></pre>
+  <p>Know the limits. Forms are <q>currently in public preview and subject to change</q>. A required field <q><a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema">Prevents form submission until element is completed. Only for public repositories.</a></q> In a private repository a blank answer goes straight through. A label the repository does not have is not added. And where a form is enforced, it can make people answer, but not answer specifically: that is still your job.<span class="snref"></span><span class="sidenote">Nor can an agent use a form. Without a terminal, as an agent runs, <a href="https://cli.github.com/manual/gh_issue_create"><code>gh issue create</code></a> wants <code>--title</code> and <code>--body</code>, and refuses <code>--template</code> with them. An agent writes the body itself, so tell it the shape you want.</span></p>
+
+  <div class="reveal" id="l2-rewrite" data-min-chars="160">
+    <p class="reveal-title">Your turn: rewrite a vague issue</p>
+    <p>An invented issue, on a leisure centre's lane-booking app:</p>
+    <blockquote>
+      <p><strong>Booking broken!!</strong> Members can't book lanes on Sundays. Please fix ASAP, people are complaining.</p>
+      <footer>Issue #31, opened by the duty manager</footer>
+    </blockquote>
+    <p>What ten minutes of asking turns up: since the new timetable went live on 3 November, the Sunday page shows every lane after 12:00 as full. The desk's paper sheet shows most of them free. Sunday mornings and weekdays work. The new timetable also closes lanes 1 and 2 from 12:00 to 13:00 for a swimming class. The desk took 14 calls about it last Sunday.</p>
+    <p>Before you read on, score the issue from 0 to 3 as SWE-bench's annotators did. Then rewrite it: a title, what happens now and what should, how to see it happen, three acceptance criteria that two people would check the same way, what is out of scope, and any question you would ask before anyone builds.</p>
+    <label for="l2-answer">Your score and your rewritten issue</label>
+    <textarea id="l2-answer" rows="9"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few sentences. Producing an answer first is what makes the worked one stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong>Score: 2, perhaps 3.</strong> <q>Broken</q> is a feeling, not a behaviour. Nothing says which Sundays, which lanes, or what members see.</p>
+      <p><strong>Title:</strong> Sunday lanes after 12:00 show as full since the 3 November timetable.</p>
+      <p><strong>What happens now:</strong> on the Sunday booking page, every lane from 12:00 shows as full, although the desk's sheet shows most are free. Sunday mornings and weekdays are fine. <strong>What should happen:</strong> lanes the timetable has free can be booked. <strong>To see it:</strong> open the booking page for any Sunday after 3 November and pick any time after 12:00.</p>
+      <p><strong>Acceptance criteria:</strong> (1) a lane the timetable shows as free on a Sunday afternoon can be booked; (2) lanes 1 and 2 still show as unavailable from 12:00 to 13:00, for the class; (3) a test books a Sunday afternoon lane, and all existing tests still pass. <strong>Out of scope:</strong> the timetable editor, the weekday pages, the look of the page. <strong>Question for the manager:</strong> is anything else meant to be closed on Sunday afternoons?</p>
+      <p>Judge yours on four counts. Could someone who never heard the complaint make the fault happen? Would two people agree on every criterion? Did you keep lanes 1 and 2 closed at noon, as the facts require? Where you lacked a fact, did you ask rather than invent one? The 14 calls tell you that it matters; they belong in the context, not in the criteria.</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 12 minutes</p>
+    <p><a href="https://openai.com/index/introducing-swe-bench-verified/">OpenAI, <cite>Introducing SWE-bench Verified</cite></a> (2024). How 93 developers decided whether a real issue said clearly what was wanted, with the rubric they used and examples chosen to show the range of quality.</p>
+    <p>Bear in mind who is speaking. OpenAI built the dataset for its own evaluations, with annotators it selected and trained, and it calls its own filtering likely to be overzealous. The page is marked as updated in February 2025 without saying what changed. Read it for the rubric, which works on any issue. The percentages describe one benchmark.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Anything unclear? Ask. Paste an issue you have written, or a customer's message, into the <a href="../tutor.html#issues">AI tutor</a>. Ask it to score the issue from 0 to 3 as SWE-bench's annotators did, then to question you, one point at a time, until it would score 0, without writing the issue for you. The terms on this page are in the <a href="../reference/glossary.html">glossary</a>, and the commands are on the <a href="../reference/cheat-sheet.html">cheat sheet</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Seven questions, from memory. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-2",
+  "questions": [
+    {
+      "id": "l2-q1",
+      "prompt": "Which acceptance criterion would two reviewers check the same way?",
+      "options": ["The punctuality figures are accurate from now on", "The report feels right to the operations team", "A cancelled journey never counts as on time", "Cancelled journeys are handled the right way now"],
+      "answer": 2,
+      "why": "Two people can test it the same way: make a cancelled journey and see whether it counts as on time. 'Accurate', 'the right way' and 'feels right' each need a judgement that two reviewers could make differently."
+    },
+    {
+      "id": "l2-q2",
+      "prompt": "Your issue form marks a field as required, but the repository is private. Someone leaves the field blank. What happens?",
+      "options": ["The issue is filed with the field blank", "The form refuses to submit the blank field", "GitHub fills the field in with a default", "The issue is filed but labelled as invalid"],
+      "answer": 0,
+      "why": "GitHub's form schema says a required field prevents submission 'Only for public repositories.' In a private repository the form goes through with the field empty, so do not rely on it there."
+    },
+    {
+      "id": "l2-q3",
+      "prompt": "OpenAI's annotators flagged 38.3% of SWE-bench issues as underspecified. Why does that matter for evaluation, and not only for the agent?",
+      "options": ["Vague issues make the agent run much slower", "GitHub rejects issues that have no clear criteria", "The agent refuses to start on vague issues", "The grade then partly measures the issue's vagueness"],
+      "answer": 3,
+      "why": "An evaluation compares what was done with what was asked. When what was asked is unclear, there is no fair standard, and the score reflects the issue as well as the agent. OpenAI concluded that the original benchmark underestimated what models could do."
+    },
+    {
+      "id": "l2-q4",
+      "prompt": "Which part belongs in a bug report, but not in a change request?",
+      "options": ["Criteria that two people would check alike", "Steps that make the problem happen again", "Work kept out of this issue's scope", "A one-line title saying what is wanted"],
+      "answer": 1,
+      "why": "In a bug report the current behaviour is wrong, so the reader has to see it happen: what happened, what was expected, and the steps. A change request starts from behaviour that is fine. Both need a title, checkable criteria and a scope."
+    },
+    {
+      "id": "l2-q5",
+      "prompt": "Why write what is out of scope when the issue goes to an agent?",
+      "options": ["It makes GitHub close the issue more quickly", "It tells the checks which tests to skip", "It stops the agent from gold-plating nearby work", "It hides the issue from other agents' searches"],
+      "answer": 2,
+      "why": "Pocock's guide says a scope line 'prevents the agent from gold-plating or making assumptions about adjacent features.' Scope is something only you know, so the issue has to say it."
+    },
+    {
+      "id": "l2-q6",
+      "prompt": "Pocock's guide to agent briefs says not to name file paths or line numbers. Why?",
+      "options": ["Agents are not allowed to open named files", "GitHub removes paths from issue bodies on save", "Paths make the issue too long to read", "The issue may wait while the code changes"],
+      "answer": 3,
+      "why": "An issue may sit for days or weeks before anyone works on it, and files are renamed and moved in the meantime. Describe the behaviour you want, which stays true, rather than where the code lives today."
+    },
+    {
+      "id": "l2-q7",
+      "prompt": "A request hides a decision that belongs to the customer: does a cancelled journey count against the on-time figure? What should the issue do?",
+      "options": ["Record the customer's answer, and who gave it", "Leave it for the agent to decide sensibly", "Pick the reading that is quickest to build", "List both readings as acceptance criteria to meet"],
+      "answer": 0,
+      "why": "Whether a cancelled journey counts is the customer's call, not the builder's, and it changes the numbers: one on-time, one late and one cancelled journey give 33.3% one way and 50% the other. Ask, then write the decision and its source into the issue, so that the agent and the reviewer work from the same answer."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: what are the parts of an issue, what makes an acceptance criterion checkable, and what does a bug report need that a change request does not?</p>
+  </section>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals. The bus company, the leisure centre and their issues are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0001-the-loop.html"><span>Lesson 1</span>The loop, and git in ten minutes</a>
+    <a class="next" href="0003-pull-requests-carry-the-evidence.html"><span>Lesson 3</span>Pull requests carry the evidence</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

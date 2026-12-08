@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="A week-one module for graduate students who build with coding agents: git, GitHub issues, branches, pull requests, CI checks and dependency diagrams, taught as the records you will later use to evaluate an agent's work.">
+<link rel="stylesheet" href="assets/css/course.css">
+<script src="assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="setup.html">Setup</a></li>
+        <li><a href="index.html#lessons">Lessons</a></li>
+        <li><a href="index.html#demos">Demos</a></li>
+        <li><a href="assignments.html">Assignments</a></li>
+        <li><a href="tutor.html">AI tutor</a></li>
+        <li><a href="reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="reference/glossary.html">Glossary</a></li>
+        <li><a href="resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose wide">
+  <div class="hero">
+    <p class="eyebrow">A week-one module for graduate students who build with coding agents</p>
+    <h1>Issues and pull requests, for when the agent writes the code</h1>
+    <p class="lede">Soon an agent will write most of your code and open most of your pull requests. Your job becomes saying what you want, and checking what came back. Both happen in two GitHub records: the issue and the pull request.</p>
+  </div>
+
+  <p>This module teaches the loop that professional teams use, from a customer's message to merged code: an <a href="reference/glossary.html#issue">issue</a>, a <a href="reference/glossary.html#branch">branch</a>, a <a href="reference/glossary.html#pull-request">pull request</a>, automated <a href="reference/glossary.html#check">checks</a>, a review and a merge. You learn it by hand first, on a small practice project, and then you hand it to Claude Code. One sentence holds the whole module together:</p>
+
+  <blockquote>
+    <p>The issue is the spec, the pull request is the evidence, the checks are the first evaluation, and the history is the trace.</p>
+  </blockquote>
+
+  <p>Later in the course you will read <a href="reference/glossary.html#trace">traces</a> of agent runs and build <a href="reference/glossary.html#eval">evals</a> for them. Both rest on these records. A benchmark such as <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a> is built from exactly these pieces: real issues, the pull requests that resolved them, and the tests that changed. Git and GitHub get just enough attention here to make the issue and the pull request work. <a href="lessons/0004-checks-are-the-first-evaluation.html">CI/CD</a> and <a href="lessons/0005-dependency-diagrams.html">dependency diagrams</a> get the same treatment.</p>
+
+  <p><a class="button" href="setup.html">Start with setup</a> <a class="button secondary" href="lessons/0001-the-loop.html">Read lesson 1</a></p>
+
+  <h2 id="plan">How the module runs</h2>
+  <ol class="path wide">
+    <li><strong>Before class · about an hour</strong>Work through the <a href="setup.html">setup page</a>: git, the GitHub CLI, your <code>pulse</code> repository with its first green check. Then read <a href="lessons/0001-the-loop.html">lesson 1</a>.</li>
+    <li><strong>In class · 60 minutes</strong>The loop, issues, pull requests, CI and dependency diagrams. Demonstrations 2 to 5 run live: a customer's message becomes an issue, the issue becomes a merged pull request, a check goes red and then green, and an agent takes a ticket.</li>
+    <li><strong>Lab · 30 minutes</strong><a href="demos/0001-create-clone-push.html">Demonstration 1</a> for anyone whose setup is not finished, then the start of <a href="assignments.html#a1">assignment 1</a> with help on hand.</li>
+    <li><strong>After class</strong><a href="assignments.html">Three assignments</a> on one case, each harder than the last: 90 minutes, three hours, five hours. Read lessons 2 to 6 as you reach each step.</li>
+    <li><strong>At any time</strong>The <a href="tutor.html">AI tutor</a> prompts for practice on a concept, and the <a href="reference/cheat-sheet.html">cheat sheet</a> for every command.</li>
+  </ol>
+
+  <h2 id="lessons">Six lessons</h2>
+  <p>Each takes about fifteen minutes and leaves you able to do one thing you could not do before. Each ends with a short quiz. Answering from memory is what makes it stay.</p>
+  <ol class="cards wide">
+    <li class="card" data-quiz-id="lesson-1">
+      <h3><a href="lessons/0001-the-loop.html">1. The loop, and git in ten minutes</a></h3>
+      <p>Follow one change from issue to merge, and know what a commit, a branch and a push really do.</p>
+      <p class="meta">The loop and git <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-2">
+      <h3><a href="lessons/0002-issues-an-agent-can-act-on.html">2. Issues an agent can act on</a></h3>
+      <p>Write an issue with acceptance criteria that someone outside the conversation could check.</p>
+      <p class="meta">The spec <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-3">
+      <h3><a href="lessons/0003-pull-requests-carry-the-evidence.html">3. Pull requests carry the evidence</a></h3>
+      <p>Open a pull request that closes its issue and shows how it was checked, and review one against its issue.</p>
+      <p class="meta">The evidence <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-4">
+      <h3><a href="lessons/0004-checks-are-the-first-evaluation.html">4. Checks are the first evaluation</a></h3>
+      <p>Read a CI workflow, make checks required, and say what a green check does and does not tell you.</p>
+      <p class="meta">CI/CD <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-5">
+      <h3><a href="lessons/0005-dependency-diagrams.html">5. Dependency diagrams</a></h3>
+      <p>Split a request into slices, draw what blocks what, and find the work that can start now.</p>
+      <p class="meta">What comes first <span class="done-badge"></span></p>
+    </li>
+    <li class="card" data-quiz-id="lesson-6">
+      <h3><a href="lessons/0006-when-the-agent-opens-the-pull-request.html">6. When the agent opens the pull request</a></h3>
+      <p>Treat an issue as a task, a pull request as an outcome and a session as a trace, and grade an agent's work.</p>
+      <p class="meta">Traces and evals <span class="done-badge"></span></p>
+    </li>
+  </ol>
+
+  <h2 id="demos">Five demonstrations</h2>
+  <p>Each was run for real, on 7 December 2026, in a practice copy of the kit. Every page gives the steps to repeat it and the transcript of what happened.</p>
+  <ol class="cards wide">
+    <li class="card">
+      <h3><a href="demos/0001-create-clone-push.html">1. Create, clone, push</a></h3>
+      <p>A new repository on GitHub, a clone on your laptop, the kit committed and pushed, and the first check.</p>
+      <p class="meta">Lab · 10 minutes</p>
+    </li>
+    <li class="card">
+      <h3><a href="demos/0002-a-message-becomes-an-issue.html">2. A customer's message becomes an issue</a></h3>
+      <p>A café manager's email turns into a reproducible bug report with acceptance criteria.</p>
+      <p class="meta">In class · 6 minutes</p>
+    </li>
+    <li class="card">
+      <h3><a href="demos/0003-issue-to-merged-pull-request.html">3. From issue to merged pull request</a></h3>
+      <p>Branch, failing test, fix, pull request with evidence, green check, squash merge, issue closed.</p>
+      <p class="meta">In class · 10 minutes</p>
+    </li>
+    <li class="card">
+      <h3><a href="demos/0004-red-green-required.html">4. Red, then required, then green</a></h3>
+      <p>A tidy refactor drops data and its check goes red, yet GitHub would still merge it. A ruleset makes the check a gate, and the fix merges through it.</p>
+      <p class="meta">In class · 8 minutes</p>
+    </li>
+    <li class="card">
+      <h3><a href="demos/0005-the-agent-takes-a-ticket.html">5. The agent takes a ticket</a></h3>
+      <p>Matt Pocock's skills split a request into tickets, Claude Code opens a pull request for one, and we grade it.</p>
+      <p class="meta">In class · 9 minutes</p>
+    </li>
+  </ol>
+
+  <h2 id="practice">Then do it</h2>
+  <ul class="cards wide">
+    <li class="card">
+      <h3><a href="assignments.html">Three assignments, one case</a></h3>
+      <p>Fernhill Cafés' weekly customer report has a wrong number, three requests in the inbox, and a manager who wants a pack for every café. You fix it, gate it, review an agent's work and then direct one.</p>
+      <p class="meta">90 minutes · 3 hours · 5 hours</p>
+    </li>
+    <li class="card">
+      <h3><a href="tutor.html">An AI tutor for each concept</a></h3>
+      <p>Six prompts that turn an AI assistant into a coach that asks before it tells, one for each lesson.</p>
+      <p class="meta">About 20 minutes a session</p>
+    </li>
+    <li class="card">
+      <h3><a href="reference/cheat-sheet.html">Cheat sheet</a></h3>
+      <p>Every command by stage of the loop, with the issue and pull request templates and a review checklist.</p>
+      <p class="meta">Reference</p>
+    </li>
+    <li class="card">
+      <h3><a href="reference/glossary.html">Glossary</a></h3>
+      <p>Fifty terms, each with one meaning and its source.</p>
+      <p class="meta">Reference</p>
+    </li>
+    <li class="card">
+      <h3><a href="resources.html">Resources</a></h3>
+      <p>The documentation, papers and posts behind the module, each with a reason to open it.</p>
+      <p class="meta">Annotated list</p>
+    </li>
+  </ul>
+
+  <div class="callout ds">
+    <p class="callout-title">If you have used git for years</p>
+    <p>Then the mechanics will be familiar, and the lessons will go quickly. What may be new is reading these records as data. An issue is a task specification with success criteria. A pull request is an outcome with a claimed evaluation attached. A merged history is a labelled dataset of tasks and solutions, which is how <a href="https://arxiv.org/abs/2310.06770">SWE-bench</a> was made. Lesson 6 and assignment 3 are written for you.</p>
+  </div>
+
+  <p class="meta">For more on branches, including stacked pull requests and parallel agents in worktrees, see the sibling site <a href="https://acatlin.github.io/github-branches/">GitHub Branches for Agentic Coding</a>. Nothing here depends on it.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a class="next" href="setup.html"><span>Start</span>Set up git, GitHub and your practice repository</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

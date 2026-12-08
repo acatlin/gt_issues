@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resources · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="The documentation, books, papers and posts behind the module, each with a note on what it is good for and how far to trust it: git, GitHub issues and pull requests, Actions and rulesets, dependency planning, and agent evals.">
+<link rel="stylesheet" href="assets/css/course.css">
+<script src="assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="setup.html">Setup</a></li>
+        <li><a href="index.html#lessons">Lessons</a></li>
+        <li><a href="index.html#demos">Demos</a></li>
+        <li><a href="assignments.html">Assignments</a></li>
+        <li><a href="tutor.html">AI tutor</a></li>
+        <li><a href="reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="reference/glossary.html">Glossary</a></li>
+        <li><a href="resources.html" aria-current="true">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Annotated list</p>
+  <h1>What the module rests on</h1>
+  <p class="lede">Every source the lessons cite, and a few more worth your time, each with a note on what it is good for. If you have an hour, read the first section and stop.</p>
+
+  <div class="callout">
+    <p class="callout-title">Three things to know about these sources</p>
+    <ul>
+      <li><strong>Most of them are vendor documentation.</strong> GitHub documents GitHub, and Anthropic documents Claude Code. They are the best record of what a feature does today, and the worst place to learn whether you need it. The essays and papers supply the why.</li>
+      <li><strong>These tools change monthly.</strong> GitHub added issue dependencies, issue types and stacked pull requests within the last two years, and Actions changed its billing in October 2026. When a page here disagrees with the live product, the product wins: tell your instructor.</li>
+      <li><strong>Every link was opened and read on 7 December 2026.</strong> Pages move. If a link has died, the title is enough to find the text again.</li>
+    </ul>
+  </div>
+
+  <nav aria-label="On this page">
+    <ul>
+      <li><a href="#start">If you only have an hour</a></li>
+      <li><a href="#git">Git</a></li>
+      <li><a href="#issues">Issues</a></li>
+      <li><a href="#pull-requests">Pull requests and review</a></li>
+      <li><a href="#checks">Checks, gates and CI/CD</a></li>
+      <li><a href="#planning">Slicing work and drawing dependencies</a></li>
+      <li><a href="#agents">Agents, traces and evals</a></li>
+      <li><a href="#learning">Learning with an AI tutor</a></li>
+      <li><a href="#further">Further</a></li>
+    </ul>
+  </nav>
+
+  <h2 id="start">If you only have an hour</h2>
+  <p>Six texts, one for each idea in the module, in the order of the loop.</p>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues">GitHub Docs, About issues</a></h3>
+      <p>What an issue is for, in GitHub's words: <q>to plan, discuss, and track work</q>. Short, and it links to everything else an issue can carry: forms, labels, sub-issues, dependencies. <a href="lessons/0002-issues-an-agent-can-act-on.html">Lesson 2</a> adds what GitHub leaves out: how to write one that someone else can act on.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/pull-requests/reference/pull-requests">GitHub Docs, Pull requests</a></h3>
+      <p>A one-page tour of a pull request: the five tabs (Conversation, Commits, Checks, Files changed and the rest) and the merge box that says what still blocks merging. Read it with a real pull request open in the next tab.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">GitHub Docs, Linking a pull request to an issue</a></h3>
+      <p>The closing keywords, <code>Closes</code>, <code>Fixes</code> and <code>Resolves</code> with their variants, and the rule that catches people out: they work only when the pull request targets the default branch. This link between the request and the change is what every later eval of an agent relies on.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://martinfowler.com/articles/continuousIntegration.html">Martin Fowler, Continuous Integration</a></h3>
+      <p>The long essay that defined the practice for most of the industry: integrate at least daily, and verify every integration with an automated build that includes the tests. Read the opening and the section on the practices; skim the rest. <a href="lessons/0004-checks-are-the-first-evaluation.html">Lesson 4</a> sets GitHub's narrower use of the word beside his.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Reading</span> martinfowler.com, revised over many years · free · an experienced practitioner's essay; argument from practice, not data</p>
+    </li>
+    <li>
+      <h3><a href="https://www.aihero.dev/tracer-bullets">Matt Pocock, Tracer bullets</a></h3>
+      <p>Why an agent should build a thin slice that works end to end before it builds any layer in full, with the idea traced to <cite>The Pragmatic Programmer</cite>. Short, practical, and the reasoning behind the ticket skill in <a href="assignments.html#a3">assignment 3</a>.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Reading</span> AI Hero, 22 January 2026 · free · a teacher who sells courses on the same tools; experienced opinion</p>
+    </li>
+    <li>
+      <h3><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic, Demystifying evals for AI agents</a></h3>
+      <p>The vocabulary this module uses for grading agents: task, trial, grader, transcript, outcome and harness, and the difference between pass@k and pass^k. Written for teams building agents, but the first half is the clearest short account of what an eval is. <a href="lessons/0006-when-the-agent-opens-the-pull-request.html">Lesson 6</a> maps each term onto an issue and a pull request.</p>
+      <p class="meta"><span class="tag pick">Start here</span> <span class="tag">Reading</span> Anthropic · free · a model maker writing about evaluating its own kind of product; practitioner guidance</p>
+    </li>
+  </ul>
+
+  <h2 id="git">Git</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Scott Chacon and Ben Straub, Pro Git, section 1.3: What is Git?</a></h3>
+      <p>Snapshots, not differences, and the three states a file can be in: modified, staged, committed. Ten minutes that make every later command make sense. The whole book is free, and sections <a href="https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository">2.2</a>, <a href="https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes">2.5</a> and <a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">3.1</a> cover recording changes, remotes and branches.</p>
+      <p class="meta"><span class="tag">Book</span> git-scm.com, second edition · free · by a co-founder of GitHub and a colleague; a few commands shown are now called deprecated modes, and still work</p>
+    </li>
+    <li>
+      <h3><a href="https://git-scm.com/docs/git-switch">git reference: git-switch</a>, <a href="https://git-scm.com/docs/git-pull">git-pull</a> and <a href="https://git-scm.com/docs/git-log">git-log</a></h3>
+      <p>The manual pages for the commands this module uses most. Terse, exact, and current with each release. The <code>git-pull</code> page explains why <code>git pull</code> now refuses to merge by default when your branch and the remote's have both moved on.</p>
+      <p class="meta"><span class="tag">Docs</span> git project · free · the reference itself</p>
+    </li>
+    <li>
+      <h3><a href="https://cli.github.com/manual/gh_run_view">GitHub CLI manual</a></h3>
+      <p>Every <code>gh</code> command with its flags and examples. Start at <code>gh run view</code> for reading a failed check's log, then use the index for <code>gh issue</code>, <code>gh pr</code> and <code>gh repo</code>. Adding <code>--help</code> to any command, as in <code>gh pr create --help</code>, gives the same text offline.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+  </ul>
+
+  <h2 id="issues">Issues</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms">GitHub Docs, Syntax for issue forms</a></h3>
+      <p>How the kit's Bug report and Change request forms are built: a YAML file per form, a field per question, and <code>required</code> for the ones that matter. Required fields are enforced only in public repositories, one reason your <code>pulse</code> repository is public. Forms are in public preview.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues">GitHub Docs, Adding sub-issues</a> and <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies">Creating issue dependencies</a></h3>
+      <p>The two relationships <a href="lessons/0005-dependency-diagrams.html">lesson 5</a> keeps apart: a sub-issue says what belongs to what, and "blocked by" says what must come first. Both pages give the web steps and the <code>gh</code> flags.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation; dependencies are available on GitHub Free</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels">GitHub Docs, Managing labels</a></h3>
+      <p>The ten labels every new repository starts with, and how to add your own. Matt Pocock's skills add triage labels, such as <code>ready-for-agent</code>, on top of these.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+  </ul>
+
+  <h2 id="pull-requests">Pull requests and review</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request">GitHub Docs, Creating a pull request</a></h3>
+      <p>The web and <code>gh</code> routes, base and compare branches, and drafts. Note that a pull request can only be opened between two different branches, which is why every change in this module starts with one.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request">GitHub Docs, Reviewing proposed changes in a pull request</a></h3>
+      <p>The three kinds of review, comments on single lines, and two facts the assignments depend on: authors cannot approve their own pull requests, and on its own "Request changes" is advice, not a block.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/pull-requests/reference/pull-request-merges">GitHub Docs, Pull request merges</a></h3>
+      <p>Merge commits, squash and merge, rebase and merge, and what each does to the history. This module squash-merges, so that <code>main</code> has one commit per pull request.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates">GitHub Docs, About issue and pull request templates</a></h3>
+      <p>Where templates live and how GitHub finds them. The kit's pull request template is why every description in the assignments starts with <code>Closes #</code> and has a "How I checked" section.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+  </ul>
+
+  <h2 id="checks">Checks, gates and CI/CD</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">GitHub Docs, Understanding GitHub Actions</a></h3>
+      <p>Workflows, events, jobs, steps and runners, defined on one page. Read it before the <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">workflow syntax reference</a>, which is where <code>needs</code>, <code>if</code> and <code>paths</code> are specified.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks">GitHub Docs, Troubleshooting required status checks</a></h3>
+      <p>The page to open when a pull request says a check is "Expected" and never arrives. It explains why a workflow skipped by a path filter blocks merging, why a skipped job counts as passing, and why checks from an earlier commit do not count.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">GitHub Docs, About rulesets</a> and <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets">Available rules for rulesets</a></h3>
+      <p>How a convention becomes a gate: require a pull request, require named checks, block force pushes. Rulesets are free on public repositories and need a paid plan on private ones, the other reason your practice repository is public.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+    <li>
+      <h3><a href="https://continuousdelivery.com/">Jez Humble, Continuous Delivery</a> and <a href="https://martinfowler.com/bliki/ContinuousDelivery.html">Martin Fowler, ContinuousDelivery</a></h3>
+      <p>The two short definitions that keep continuous delivery (always able to release) apart from continuous deployment (every passing change is released). GitHub's pages use "CD" for both, and <a href="lessons/0004-checks-are-the-first-evaluation.html">lesson 4</a> explains why the difference matters.</p>
+      <p class="meta"><span class="tag">Reading</span> continuousdelivery.com and martinfowler.com (the bliki entry is from 2013) · free · Humble co-wrote the standard book on the subject; argument from practice</p>
+    </li>
+  </ul>
+
+  <h2 id="planning">Slicing work and drawing dependencies</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://github.com/mattpocock/skills/blob/b2fb441/skills/engineering/to-tickets/SKILL.md">Matt Pocock, the to-tickets skill</a></h3>
+      <p>The instructions the agent follows in assignment 3 when it splits a request into tickets: vertical slices, each declaring what blocks it, published as issues with native blocking links, worked from the frontier. Reading a skill is reading the harness: this is what the agent was told.</p>
+      <p class="meta"><span class="tag">Code</span> github.com/mattpocock/skills, as read in December 2026 · free · open source, by a teacher who sells courses on the same tools</p>
+    </li>
+    <li>
+      <h3><a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams">GitHub Docs, Creating diagrams</a></h3>
+      <p>How to write a Mermaid diagram that GitHub draws in an issue, a pull request or a Markdown file. Everything in the dependency map of assignment 2 starts here.</p>
+      <p class="meta"><span class="tag">Docs</span> GitHub · free · vendor documentation</p>
+    </li>
+  </ul>
+
+  <h2 id="agents">Agents, traces and evals</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/best-practices">Claude Code docs, Best practices</a></h3>
+      <p>The maker's advice on working with its coding agent. Two parts matter here: give the agent a way to verify its work, and ask for evidence rather than accepting <q>All tests pass</q> on trust. Both are the pull request habits of <a href="lessons/0003-pull-requests-carry-the-evidence.html">lesson 3</a>, applied to an agent.</p>
+      <p class="meta"><span class="tag">Docs</span> Anthropic, updated often · free · vendor documentation for its own product</p>
+    </li>
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/sessions">Claude Code docs, Sessions</a> and <a href="https://code.claude.com/docs/en/monitoring-usage">Monitoring</a></h3>
+      <p>Where a session's transcript is kept, for how long, and how to resume or export one; and, for teams, how to send traces of each prompt and tool call to an OpenTelemetry collector. The transcript format is called internal, so read it, but don't build on it.</p>
+      <p class="meta"><span class="tag">Docs</span> Anthropic · free · vendor documentation; telemetry traces are in beta</p>
+    </li>
+    <li>
+      <h3><a href="https://code.claude.com/docs/en/memory">Claude Code docs, Memory</a></h3>
+      <p>How <code>CLAUDE.md</code> files and auto memory reach each session. Auto memory is on by default, and the start of its <code>MEMORY.md</code> loads into every later session in the same repository. That is why the kit turns it off: <a href="lessons/0006-when-the-agent-opens-the-pull-request.html">lesson 6</a> and assignment 3 need each session to start from its issue.</p>
+      <p class="meta"><span class="tag">Docs</span> Anthropic · free · vendor documentation for its own product</p>
+    </li>
+    <li>
+      <h3><a href="https://arxiv.org/abs/2310.06770">Carlos Jimenez and colleagues, SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></h3>
+      <p>The benchmark that turned issues and pull requests into an eval: 2,294 real issues from 12 Python projects, each graded by tests that must go from failing to passing while the rest keep passing. Read the introduction and the section on how tasks were built, and you will see the loop of this module as a dataset.</p>
+      <p class="meta"><span class="tag">Paper</span> ICLR 2024 · free on arXiv · peer-reviewed; academic authors</p>
+    </li>
+    <li>
+      <h3><a href="https://openai.com/index/introducing-swe-bench-verified/">OpenAI, Introducing SWE-bench Verified</a></h3>
+      <p>Human reviewers re-read SWE-bench's tasks and found many underspecified or unfairly tested, then kept 500 that held up. The lesson for your own issues: a task is only as good as its description and its tests.</p>
+      <p class="meta"><span class="tag">Reading</span> OpenAI · free · a model maker improving a benchmark it reports on; the method is described in full</p>
+    </li>
+    <li>
+      <h3><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Anthropic, Effective harnesses for long-running agents</a></h3>
+      <p>An engineering account of getting an agent to work across many sessions: one feature at a time, progress written down, a commit at the end of every session. The same discipline as one issue per session, from the other side.</p>
+      <p class="meta"><span class="tag">Reading</span> Anthropic, 26 November 2025 · free · a model maker describing its own experiments; engineering report, not a controlled study</p>
+    </li>
+    <li>
+      <h3><a href="https://opentelemetry.io/docs/specs/otel/overview/">OpenTelemetry, Overview</a></h3>
+      <p>Where the other meaning of "trace" comes from: a tree of timed spans for one request, the standard way services report what they did. Claude Code can emit traces in this format. Read only the section on traces.</p>
+      <p class="meta"><span class="tag">Docs</span> OpenTelemetry (an open standard) · free · specification</p>
+    </li>
+  </ul>
+
+  <h2 id="learning">Learning with an AI tutor</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/">Hamsa Bastani and colleagues, Generative AI without guardrails can harm learning</a></h3>
+      <p>A field experiment with nearly a thousand high-school mathematics students. Unrestricted access to a chat assistant raised practice scores and lowered exam scores once it was taken away; a tutor version with safeguards, including hints instead of answers, largely avoided the harm. This is why the <a href="tutor.html">tutor prompts</a> ask before they tell. A correction has since been published, which could not be opened when this page was written.</p>
+      <p class="meta"><span class="tag">Paper</span> Proceedings of the National Academy of Sciences, 2025 · free on PubMed Central · peer-reviewed randomised trial</p>
+    </li>
+  </ul>
+
+  <h2 id="further">Further</h2>
+  <ul class="resource-list">
+    <li>
+      <h3><a href="https://acatlin.github.io/github-branches/">GitHub Branches for Agentic Coding</a></h3>
+      <p>A companion site that goes deeper on branches than this module needs: rebasing, stacked pull requests, and several agents working at once in separate worktrees. Nothing here depends on it.</p>
+      <p class="meta"><span class="tag">Course</span> a companion site in the same style · free</p>
+    </li>
+  </ul>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="reference/glossary.html"><span>Reference</span>Glossary</a>
+    <a class="next" href="index.html"><span>Back to</span>Course home</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

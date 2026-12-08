@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4: Checks are the first evaluation · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="What continuous integration, continuous delivery and continuous deployment each mean; how a GitHub Actions workflow turns into checks on a pull request; how to make a check required without leaving gaps; and what a green check does and does not prove. With an exercise on three pull requests and one ruleset.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li class="past"></li><li class="past"></li><li class="past"></li><li aria-current="step"></li><li></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 4 of 6 · about 15 minutes</p>
+  <h1>Checks are the first evaluation</h1>
+  <p class="lede">A check is a test that runs without you, every time a pull request changes. It is the first evaluation an agent's work meets, and the cheapest: it never tires, and it never takes the agent's word for anything. It also knows only what it was written to ask.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Read a pull request's checks, <strong>make the right ones required</strong>, and say what a green tick does and does not prove.</p>
+  </div>
+
+  <h2 id="ci-cd">CI, and two kinds of CD</h2>
+  <p>In Martin Fowler's definition of <a href="../reference/glossary.html#ci">continuous integration</a>, everyone merges their work into a shared codebase at least daily, and <q><a href="https://martinfowler.com/articles/continuousIntegration.html">Each of these integrations is verified by an automated build (including test) to detect integration errors as quickly as possible.</a></q> GitHub puts the verification where you will meet it: <q><a href="https://docs.github.com/en/actions/get-started/continuous-integration">GitHub runs your CI tests and provides the results of each test in the pull request, so you can see whether the change in your branch introduces an error.</a></q></p>
+  <p><a href="../reference/glossary.html#cd">CD</a> names two different things. Jez Humble defines continuous <em>delivery</em> as <q><a href="https://continuousdelivery.com/">the ability to get changes of all types—including new features, configuration changes, bug fixes and experiments—into production, or into the hands of users, safely and quickly in a sustainable way.</a></q> Continuous <em>deployment</em> goes a step further: <q><a href="https://continuousdelivery.com/2010/08/continuous-delivery-vs-continuous-deployment/">Continuous deployment is the practice of releasing every good build to users</a></q>. What separates them is who decides: <q>Continuous delivery is about putting the release schedule in the hands of the business, not in the hands of IT.</q></p>
+  <p>GitHub's documentation uses CD for both. Its CD page says <q><a href="https://docs.github.com/en/actions/get-started/continuous-deployment">Continuous deployment (CD) is the practice of using automation to publish and deploy software updates</a></q>, yet its overview calls Actions a <q><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">continuous integration and continuous delivery (CI/CD) platform</a></q>. So when someone says CD, ask which. This site is deployed the second way: a merge to <code>main</code> that passes its checks goes live with no one deciding to release it. None of the three makes a change correct. All three trust the tests to say what counts as good.</p>
+
+  <h2 id="actions">From a workflow to a check</h2>
+  <p>GitHub calls <a href="../reference/glossary.html#github-actions">GitHub Actions</a> a <q><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">continuous integration and continuous delivery (CI/CD) platform</a></q>. Four terms from that page carry this lesson:</p>
+  <ul>
+    <li>A <a href="../reference/glossary.html#workflow">workflow</a> <q>is a configurable automated process that will run one or more jobs</q>. It is a YAML file in <code>.github/workflows</code>.</li>
+    <li>An event <q>is a specific activity in a repository that triggers a workflow run</q>, such as a pull request being opened.</li>
+    <li>A <a href="../reference/glossary.html#job">job</a> <q>is a set of steps in a workflow that is executed on the same runner</q>. By default its steps run in order.</li>
+    <li>A <a href="../reference/glossary.html#runner">runner</a> <q>is a server that runs your workflows when they're triggered</q>, and <q>Each workflow run executes in a fresh, newly-provisioned virtual machine</q>, so nothing on your laptop counts.</li>
+  </ul>
+  <p>Here is a whole workflow for an invented tool, <code>airsum</code>, which turns a day of air-quality readings into a summary:</p>
+  <pre><code>name: ci
+
+on:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python -m pytest
+
+  sample-run:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m airsum data/sample-day.csv</code></pre>
+  <p>By default, <code>pull_request</code> starts a run when a pull request is opened or reopened, or when its branch gets new commits (<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">Events that trigger workflows</a>). Jobs run in parallel unless one <code>needs</code> another. Here <code>sample-run</code> waits for <code>test</code>, and <q><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">If a job fails or is skipped, all jobs that need it are skipped</a></q>. The run's page draws this as a graph, where <q><a href="https://docs.github.com/en/actions/how-tos/monitor-workflows/use-the-visualization-graph">Lines between jobs indicate dependencies</a></q>; <a href="0005-dependency-diagrams.html">lesson 5</a> comes back to graphs like it.</p>
+  <p>Each job reports to the pull request as its own <a href="../reference/glossary.html#check">check</a>: <q><a href="https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs">The check suite contains a check run for each job in the workflow</a></q>. So this workflow puts two checks on every pull request, <code>test</code> and <code>sample-run</code>.<span class="snref"></span><span class="sidenote">A check takes its job's <code>name:</code>, or the job's id if it has none. That is what we observe; GitHub's docs imply it when they warn that the same job name in two workflows <q><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">can cause ambiguous status check results</a></q>.</span></p>
+  <p>On cost: <q><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Use of the standard GitHub-hosted runners is free and unlimited on public repositories.</a></q> For private repositories, a GitHub Free account gets <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">$12 of compute a month</a>, about 2,000 minutes on a standard Linux runner, and with no payment method on file, <q>usage is blocked once you consume the included compute usage.</q></p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 216" role="img" aria-label="A pull_request event starts the workflow ci.yml. Inside it, the job test runs first, then sample-run, which needs test. Each job runs on its own runner. Each job reports to the pull request as its own check, so the pull request shows two checks, test and sample-run. Below, the failure case: if test fails, sample-run is skipped, and the skipped job reports Success.">
+      <defs>
+        <marker id="l4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+        <marker id="l4-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path class="arrowhead-accent" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <text class="t-small" x="51" y="30" text-anchor="middle">event</text>
+      <rect class="m-pr" x="1" y="38" width="100" height="40" rx="6"/>
+      <text x="51" y="63" text-anchor="middle">pull_request</text>
+      <path class="line" d="M101 58H117" marker-end="url(#l4-arrow)"/>
+      <rect class="box-plain dashed" x="119" y="8" width="236" height="134" rx="8"/>
+      <text class="t-small" x="131" y="28">workflow ci.yml</text>
+      <rect class="m-checks" x="131" y="38" width="70" height="40" rx="6"/>
+      <text x="166" y="63" text-anchor="middle">test</text>
+      <path class="line" d="M201 58H247" marker-end="url(#l4-arrow)"/>
+      <text class="t-small" x="224" y="51" text-anchor="middle">then</text>
+      <rect class="m-checks" x="249" y="38" width="92" height="40" rx="6"/>
+      <text x="295" y="63" text-anchor="middle">sample-run</text>
+      <text class="t-small" x="237" y="104" text-anchor="middle">sample-run needs test;</text>
+      <text class="t-small" x="237" y="122" text-anchor="middle">each job runs on its own runner</text>
+      <path class="line" d="M355 58H369" marker-end="url(#l4-arrow)"/>
+      <rect class="m-pr" x="371" y="8" width="108" height="134" rx="6"/>
+      <text class="t-strong" x="425" y="32" text-anchor="middle">Checks on</text>
+      <text class="t-strong" x="425" y="49" text-anchor="middle">the PR</text>
+      <text x="425" y="80" text-anchor="middle">test</text>
+      <text x="425" y="104" text-anchor="middle">sample-run</text>
+      <text class="t-small" x="425" y="128" text-anchor="middle">one per job</text>
+      <text class="t-small" x="123" y="192" text-anchor="end">if test fails:</text>
+      <rect class="box-accent" x="131" y="166" width="70" height="44" rx="6"/>
+      <text x="166" y="185" text-anchor="middle">test</text>
+      <text class="t-small" x="166" y="202" text-anchor="middle">failed</text>
+      <path class="line dashed" d="M201 188H247" marker-end="url(#l4-arrow)"/>
+      <rect class="box-plain dashed" x="249" y="166" width="92" height="44" rx="6"/>
+      <text x="295" y="185" text-anchor="middle">sample-run</text>
+      <text class="t-small" x="295" y="202" text-anchor="middle">skipped</text>
+      <path class="line-accent" d="M341 188H385" marker-end="url(#l4-arrow-accent)"/>
+      <text class="t-accent" x="432" y="184" text-anchor="middle">reports</text>
+      <text class="t-accent" x="432" y="202" text-anchor="middle">“Success”</text>
+    </svg>
+    <figcaption>The workflow above, from event to checks. The job names are the example's. The bottom row is the trap in the next section: a skipped job reports success.</figcaption>
+  </figure>
+
+  <h2 id="gate">Making checks a gate</h2>
+  <p>A check on its own only reports. To make it stop a merge, make it a <a href="../reference/glossary.html#required-check">required check</a>. In a <a href="../reference/glossary.html#ruleset">ruleset</a> on <code>main</code>, turn on the rule <q><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets">Require status checks to pass before merging</a></q> and name the checks.<span class="snref"></span><span class="sidenote">GitHub's own pages give the rule a shorter name too, <q>Require status checks before merging</q>: the pages on <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository">creating rulesets</a> and on <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">classic branch protection</a> both use it. It is the same rule. Rulesets work on public repositories with GitHub Free (<a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">About rulesets</a>).</span> Three details decide whether the gate holds.</p>
+  <ol>
+    <li><strong>Green has to be current.</strong> <q><a href="https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks">Required checks must pass on the latest commit SHA. Checks from earlier commits don't satisfy the requirement.</a></q> The strict setting, <q>Require branches to be up to date before merging</q>, is <q><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets">the default behavior for required status checks</a></q>: a branch behind <code>main</code> must catch up, and pass again, before it merges. Pull request CI tests the merged result, so a pass from before <code>main</code> moved tested a <code>main</code> that is gone.</li>
+    <li><strong>A skipped job counts as a pass.</strong> <q><a href="https://docs.github.com/en/pull-requests/reference/status-checks">A job that is skipped will report its status as "Success". It will not prevent a pull request from merging, even if it is a required check.</a></q> In the workflow above, if <code>test</code> fails, <code>sample-run</code> is skipped. Require only <code>sample-run</code>, and a failing test merges. The troubleshooting page's advice: <q>Put the logic for your check in a dedicated job, and require that job's check.</q></li>
+    <li><strong>A skipped workflow is the opposite.</strong> If a whole workflow does not run, say because a path filter excluded it, its checks never report. They <q>stay in a "Pending" state and block merging</q>, and the same page's advice is <q>Avoid requiring workflows that can be skipped.</q></li>
+  </ol>
+
+  <h2 id="red-green">Reading red, and reading green</h2>
+  <p>When a check fails, read its log before you read the code. <code>gh pr checks 41</code> lists each check on pull request 41 with its state and a link to its run (<a href="https://cli.github.com/manual/gh_pr_checks">gh pr checks</a>). The run ID is the number after <code>/runs/</code> in that link. <code>gh run view &lt;run-id&gt; --log-failed</code> then prints <q><a href="https://cli.github.com/manual/gh_run_view">the log for any failed steps in a run or specific job</a></q>. An agent has to give the ID: with no terminal to prompt in, <a href="../reference/glossary.html#gh">gh</a> stops with <q>run or job ID required when not running interactively</q>.</p>
+  <p>Green is harder to read, because it is necessary, not sufficient. Fowler describes a sound test suite with a thought experiment: <q><a href="https://martinfowler.com/articles/continuousIntegration.html#MakeTheBuildSelf-testing">a mischievous imp that is able to make simple modifications to the product code, such as commenting out lines, or reversing conditionals, but is not able to change the tests. A sound test suite would never allow the imp to do any damage without a test turning red.</a></q> An agent is not that imp. It can change the tests in the same pull request as the code, and nothing turns red when a test is weakened, or when no test covers one of the <a href="../reference/glossary.html#acceptance-criteria">acceptance criteria</a>. So read the test changes in the <a href="../reference/glossary.html#diff">diff</a> as closely as the code, and match each criterion to a test.</p>
+  <p>In the language of <a href="../reference/glossary.html#eval">evals</a>, a check is a <a href="../reference/glossary.html#grader">grader</a>. Anthropic's guide to agent evals says a grader can hold <q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">multiple assertions (sometimes called checks)</a></q>, and its platform docs call code-based grading <q><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">Fastest and most reliable, extremely scalable, but also lacks nuance</a></q>. So a check is the first evaluation, not the last; the review in <a href="0003-pull-requests-carry-the-evidence.html">lesson 3</a> comes after it. But without one, Anthropic's Claude Code guide warns, <q><a href="https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run">Claude stops when the work looks done. If it has nothing to run that tells it whether the work actually is done, <q>looks done</q> is all it has to go on.</a></q> A required check is that something to run, written once and run on every change.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>A required check is the validation suite you will not ship a model without: fixed metrics, run on every candidate, with a hard threshold. It breaks at the held-out set. Your test data is kept away from the model, which never sees it, let alone edits it. An agent's tests sit in the same repository. The agent can read them, and it can change them in the same pull request it is judged on. A pass means most when the tests did not move, and the diff tells you whether they did.</p>
+  </div>
+
+  <div class="reveal" id="l4-merge" data-min-chars="150">
+    <p class="reveal-title">Your turn: can it merge, and should it?</p>
+    <p>An invented case. A community air-quality group keeps <code>airsum</code> in a repository with the <code>ci</code> workflow above. A ruleset on <code>main</code> requires one check, <code>sample-run</code>, with <q>Require branches to be up to date before merging</q> on. Issue #40 has two acceptance criteria:</p>
+    <ol>
+      <li>Readings flagged as faulty are left out of the daily average.</li>
+      <li>A day with no valid readings shows <code>no data</code>, not 0.</li>
+    </ol>
+    <p>You ran three agent sessions on the issue, and each opened a pull request that says <code>Closes #40</code>:</p>
+    <ul>
+      <li><strong>#41.</strong> The branch is up to date. <code>test</code> failed, and <code>sample-run</code> was skipped.</li>
+      <li><strong>#42.</strong> Both checks passed, but <code>main</code> has had a new commit since they ran.</li>
+      <li><strong>#43.</strong> The branch is up to date and both checks passed on its latest commit. The diff adds one test, for criterion 1.</li>
+    </ul>
+    <p>For each, say whether GitHub will let you merge it, and whether you should. Give the rule or the evidence behind each answer.</p>
+    <label for="l4-answer">Your verdict on #41, #42 and #43</label>
+    <textarea id="l4-answer" rows="8"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few sentences. Producing an answer first is what makes the worked one stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong>#41: GitHub will let it merge, and you should not.</strong> <code>test</code> failed, so <code>sample-run</code> was skipped, and a skipped job reports Success. The only required check is satisfied, so nothing stops a pull request whose tests fail. Read the failed log with <code>gh run view &lt;run-id&gt; --log-failed</code>, send the failure back, and fix the ruleset: require <code>test</code>, the job that does the testing.</p>
+      <p><strong>#42: GitHub will not let it merge yet.</strong> The strict setting is on, so a branch behind <code>main</code> has to catch up first, and required checks must pass on the latest commit. Update the branch from <code>main</code> and let both checks run again. The old green tested the branch against a <code>main</code> that has since changed. Once it is green again, review it like any other pull request.</p>
+      <p><strong>#43: GitHub will let it merge, and you should not yet.</strong> The checks are green, current and required. But the only new test is for criterion 1, so the green says nothing about a day with no valid readings. Merging would close #40 with criterion 2 unproven. Ask for a test with a day of faulty readings only, expecting <code>no data</code>, and for the command and its output under <em>How I checked</em>.</p>
+      <p>Check yours. Did you keep what GitHub allows apart from what you should do? Did you see that a skipped job counts as a pass, and that the lasting fix is in the ruleset, not the pull request? Did you treat #43's green as necessary but not sufficient, and name the missing test? If you said #41 cannot merge, reread the second detail in <a href="#gate">Making checks a gate</a>.</p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 5 minutes</p>
+    <p><a href="https://martinfowler.com/articles/continuousIntegration.html#MakeTheBuildSelf-testing">Martin Fowler, <cite>Continuous Integration</cite>, the sections <q>Make the Build Self-Testing</q></a> and <a href="https://martinfowler.com/articles/continuousIntegration.html#HowDoWeDoPullRequestsAndCodeReviews"><q>How do we do pull requests and code reviews?</q></a> The first is where the imp comes from, and makes the case for tests you can trust. The second is short.</p>
+    <p>Fowler writes from practice, not from a study, and he works at Thoughtworks, which sells help with this; the article says so: <q>yes we at Thoughtworks do some consultancy in this area.</q> The page was revised in January 2024. Its second section is sceptical of review before merging: <q>The pre-integration code review can be problematic for Continuous Integration because it usually adds significant friction to the integration process.</q> This course asks you to review anyway, because when an agent writes the code, the review is where its evidence gets checked. Notice where his trade-off differs from ours.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Anything unclear? Ask. Paste a workflow and describe your ruleset to the <a href="../tutor.html#ci">AI tutor</a>, and say: <q>For each job, ask me what happens to a pull request when that job fails, and which checks should be required. Do not tell me.</q> The terms on this page are in the <a href="../reference/glossary.html">glossary</a>, and the commands are on the <a href="../reference/cheat-sheet.html">cheat sheet</a>.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Six questions, from memory. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-4",
+  "questions": [
+    {
+      "id": "l4-q1",
+      "prompt": "Every change that passes the pipeline could go to users at any time, but the business decides when it does. Which practice is that?",
+      "options": ["Continuous integration", "Continuous delivery", "Continuous deployment", "Continuous testing"],
+      "answer": 1,
+      "why": "Continuous delivery keeps every change releasable and leaves the release schedule to the business. Continuous deployment releases every good build automatically, with no one deciding."
+    },
+    {
+      "id": "l4-q2",
+      "prompt": "A ruleset requires only the check sample-run, a job that needs the job test. The test job fails. Can the pull request merge?",
+      "options": ["No, because every failed check blocks merging", "No, because skipped checks wait as Pending", "Yes, but only once someone approves it", "Yes, because the skipped job reports Success"],
+      "answer": 3,
+      "why": "When test fails, sample-run is skipped, and a skipped job reports its status as 'Success', even if it is a required check. Require the job that does the testing."
+    },
+    {
+      "id": "l4-q3",
+      "prompt": "Your pull request's required checks passed. Then main moved on, and the rule requires branches to be up to date. What has to happen before it can merge?",
+      "options": ["Bring the branch up to date", "Ask a reviewer to approve it", "Nothing: the green ticks still count", "Rerun the old checks by hand"],
+      "answer": 0,
+      "why": "With the strict setting, the branch must catch up with main, and required checks must pass on the latest commit. Checks from earlier commits do not count, and rerunning them leaves the branch behind."
+    },
+    {
+      "id": "l4-q4",
+      "prompt": "A workflow whose check is required has a path filter, and this pull request touches none of its paths. What happens to that check?",
+      "options": ["The check passes as skipped", "The check fails at once", "The check waits and blocks", "The check is not required"],
+      "answer": 2,
+      "why": "A workflow that never runs never reports. Its checks stay 'Pending' and block merging, which is why GitHub advises against requiring workflows that can be skipped. A skipped job is different: it reports success."
+    },
+    {
+      "id": "l4-q5",
+      "prompt": "Every check is green, but no test covers one of the issue's acceptance criteria. What does the green tell you about that criterion?",
+      "options": ["That it is now met", "Nothing at all about it", "That it probably is met", "That it was not met"],
+      "answer": 1,
+      "why": "A check reports only on what it tests. Green is necessary, not sufficient: for an untested criterion, ask for a test, or for a command and its output."
+    },
+    {
+      "id": "l4-q6",
+      "prompt": "An agent needs to read the log of the step that failed in a workflow run. Which command prints it?",
+      "options": ["gh pr checks --watch", "gh run list --limit", "gh run view --log-failed", "gh pr view --comments"],
+      "answer": 2,
+      "why": "gh run view with --log-failed prints the log for any failed steps. An agent must also give the run ID, because without a terminal gh cannot ask which run it means."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: how do continuous delivery and continuous deployment differ, what does a skipped job report to a required check, and what does a green check not tell you?</p>
+  </section>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals. The air-quality group, its tool and its pull requests are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0003-pull-requests-carry-the-evidence.html"><span>Lesson 3</span>Pull requests carry the evidence</a>
+    <a class="next" href="0005-dependency-diagrams.html"><span>Lesson 5</span>Dependency diagrams</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

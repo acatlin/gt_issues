@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration 3: From issue to merged pull request · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="The issue from demonstration 2 taken to a merged fix: a branch, a failing test first, the fix, a pull request that carries its evidence, a green check, a squash merge, and the issue closing itself.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Demonstration 3 of 5 · in class · about 10 minutes</p>
+  <h1>From issue to merged pull request</h1>
+  <p class="lede">Issue #1 from <a href="0002-a-message-becomes-an-issue.html">demonstration 2</a> says what done means. Here it becomes a branch, a test that fails for the right reason, a three-line fix, and a <a href="../reference/glossary.html#pull-request">pull request</a> whose description shows how each acceptance criterion was checked. Then the check passes, the pull request merges, and the issue closes itself.</p>
+
+  <div class="callout win">
+    <p class="callout-title">What this shows</p>
+    <ul>
+      <li>One issue, one branch, one pull request: the branch name and the closing keyword tie the three together.</li>
+      <li>Test first: a test that fails before the fix is the evidence that the fix did something.</li>
+      <li>The description carries the evidence: the commands that were run and what they printed, criterion by criterion.</li>
+    </ul>
+  </div>
+
+  <h2 id="steps">Steps</h2>
+  <ol>
+    <li><strong>Start from an up-to-date main, and branch for the issue.</strong> The name starts with the issue's number.
+      <pre><code>git switch main
+git pull
+git switch -c 1-empty-cafe-crash</code></pre></li>
+    <li><strong>Write the test for the fourth criterion first, and watch it fail.</strong> Add this to <code>tests/test_report.py</code>:
+      <pre><code>def test_a_cafe_with_no_responses_says_so():
+    report = weekly_report(RESPONSES, ["Mill Lane", "Dockside"], source="2026-w49.csv")
+    assert "Dockside      no responses yet" in report.splitlines()</code></pre>
+      <pre><code>python -m pytest -q</code></pre>
+      <p>It must fail with the same <code>ZeroDivisionError</code> that Ines's report hit. A test that fails for another reason, such as a typing slip, proves nothing yet.</p></li>
+    <li><strong>Fix it, in <code>pulse/report.py</code>.</strong> Only the café line changes:
+      <pre><code>    for cafe in cafes:
+        scores = groups.get(cafe, [])
+        if scores:
+            lines.append(f"{cafe:&lt;13} NPS {nps(scores):+d}")
+        else:
+            lines.append(f"{cafe:&lt;13} no responses yet")</code></pre></li>
+    <li><strong>Check each criterion.</strong> The whole suite, then the command from the issue:
+      <pre><code>python -m pytest -q
+python -m pulse data/2026-w49.csv</code></pre></li>
+    <li><strong>Read your own diff before you commit.</strong> Everything in it should trace to the issue; nothing else should be there.
+      <pre><code>git status --short
+git diff</code></pre></li>
+    <li><strong>Commit, with a line that points back to the issue, and push the branch.</strong>
+      <pre><code>git add pulse/report.py tests/test_report.py
+git commit -m "Report a café with no responses instead of crashing" -m "Refs #1"
+git push -u origin 1-empty-cafe-crash</code></pre></li>
+    <li><strong>Open the pull request.</strong> The description starts with <code>Closes #1</code> and follows the kit's template. On GitHub, use the yellow <strong>Compare &amp; pull request</strong> banner; from the terminal:
+      <pre><code>gh pr create --title "Report a café with no responses instead of crashing" --body-file pr.md
+gh pr view --json number,closingIssuesReferences</code></pre>
+      <p>The second command confirms that GitHub has linked the pull request to issue #1.</p></li>
+    <li><strong>Wait for the check.</strong>
+      <pre><code>gh pr checks --watch</code></pre></li>
+    <li><strong>Review it as a stranger would.</strong> Open <strong>Files changed</strong> beside the issue. For each criterion, find the line of the diff that meets it and the evidence in the description that shows it. In class we do this aloud before anyone presses merge.</li>
+    <li><strong>Squash-merge, delete the branch, and bring main up to date.</strong>
+      <pre><code>gh pr merge --squash --delete-branch
+gh issue view 1
+git switch main
+git pull
+git log --oneline</code></pre></li>
+  </ol>
+
+  <h2 id="run">The run</h2>
+  <p>Steps 1 to 5. Where a <code>[…]</code> appears, two warnings about Windows line endings are left out; the kit's <code>.gitattributes</code> file now prevents them.</p>
+  <div class="transcript" data-source="d3-branch-and-fix.txt" data-lines="1-56,59-86">
+    <p class="transcript-label">Recorded 7 December 2026 · steps 1 to 5</p>
+<pre><code>$ git switch -c 1-empty-cafe-crash
+Switched to a new branch '1-empty-cafe-crash'
+
+$ python -m pytest -q
+...........F....                                                         [100%]
+================================== FAILURES ===================================
+____________________ test_a_cafe_with_no_responses_says_so ____________________
+
+    def test_a_cafe_with_no_responses_says_so():
+&gt;       report = weekly_report(RESPONSES, ["Mill Lane", "Dockside"], source="2026-w49.csv")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_report.py:32:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+pulse\report.py:21: in weekly_report
+    lines.append(f"{cafe:&lt;13} NPS {nps(groups.get(cafe, [])):+d}")
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scores = []
+
+    def nps(scores: list[int]) -&gt; int:
+        """Net Promoter Score of a list of scores, rounded to a whole number."""
+        promoters = sum(1 for score in scores if is_promoter(score))
+        detractors = sum(1 for score in scores if is_detractor(score))
+&gt;       return round(100 * (promoters - detractors) / len(scores))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ZeroDivisionError: division by zero
+
+pulse\metrics.py:37: ZeroDivisionError
+=========================== short test summary info ===========================
+FAILED tests/test_report.py::test_a_cafe_with_no_responses_says_so - ZeroDivi...
+1 failed, 15 passed in 0.85s
+
+$ python -m pytest -q
+................                                                         [100%]
+16 passed in 0.54s
+
+$ python -m pulse data/2026-w49.csv
+Fernhill Cafés · customer pulse
+Source: 2026-w49.csv
+
+All cafés     NPS +3   (324 responses)
+
+Harbour St    NPS +1
+Mill Lane     NPS +17
+Old Market    NPS +2
+Riverside     NPS -4
+Station Rd    NPS -15
+Dockside      no responses yet
+
+$ git status --short
+ M pulse/report.py
+ M tests/test_report.py
+
+$ git diff
+[…]
+diff --git a/pulse/report.py b/pulse/report.py
+index 6aa2c34..415ac2e 100644
+--- a/pulse/report.py
++++ b/pulse/report.py
+@@ -18,5 +18,9 @@ def weekly_report(responses: list[Response], cafes: list[str], source: str) -&gt; s
+     ]
+     groups = scores_by_cafe(responses)
+     for cafe in cafes:
+-        lines.append(f"{cafe:&lt;13} NPS {nps(groups.get(cafe, [])):+d}")
++        scores = groups.get(cafe, [])
++        if scores:
++            lines.append(f"{cafe:&lt;13} NPS {nps(scores):+d}")
++        else:
++            lines.append(f"{cafe:&lt;13} no responses yet")
+     return "\n".join(lines)
+diff --git a/tests/test_report.py b/tests/test_report.py
+index e6a380a..7bf0a28 100644
+--- a/tests/test_report.py
++++ b/tests/test_report.py
+@@ -26,3 +26,8 @@ def test_report_has_one_line_per_cafe_in_the_given_order():
+     report = weekly_report(RESPONSES, ["Riverside", "Mill Lane"], source="2026-w48.csv")
+     cafe_lines = [line for line in report.splitlines() if line.startswith(("Riverside", "Mill Lane"))]
+     assert cafe_lines == ["Riverside     NPS -50", "Mill Lane     NPS +100"]
++
++
++def test_a_cafe_with_no_responses_says_so():
++    report = weekly_report(RESPONSES, ["Mill Lane", "Dockside"], source="2026-w49.csv")
++    assert "Dockside      no responses yet" in report.splitlines()</code></pre>
+  </div>
+  <p>Steps 6 to 8. The recorded commit has no <code>Refs #1</code> line: the kit's <code>CLAUDE.md</code> asks for one now, so that people and review tools can find the issue from the history. The check's progress repeats while it waits, so the middle of it is left out.</p>
+  <div class="transcript" data-source="d3-pull-request.txt" data-lines="1-1,5-36,44-48">
+    <p class="transcript-label">Recorded 7 December 2026 · steps 6 to 8 · account and repository names replaced</p>
+<pre><code>$ git add pulse/report.py tests/test_report.py
+[…]
+$ git commit -m "Report a café with no responses instead of crashing"
+[1-empty-cafe-crash 20adb26] Report a café with no responses instead of crashing
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+$ git push -u origin 1-empty-cafe-crash
+remote:
+remote: Create a pull request for '1-empty-cafe-crash' on GitHub by visiting:
+remote:      https://github.com/YOUR-NAME/pulse/pull/new/1-empty-cafe-crash
+remote:
+branch '1-empty-cafe-crash' set up to track 'origin/1-empty-cafe-crash'.
+To https://github.com/YOUR-NAME/pulse.git
+ * [new branch]      1-empty-cafe-crash -&gt; 1-empty-cafe-crash
+
+$ gh pr create --title "Report a café with no responses instead of crashing" --body-file ../d3-pr-body.md
+https://github.com/YOUR-NAME/pulse/pull/2
+
+$ gh pr view --json number,closingIssuesReferences --jq '{pr: .number, closes: [.closingIssuesReferences[].number]}'
+{
+  "closes": [
+    1
+  ],
+  "pr": 2
+}
+
+$ gh pr checks --watch --interval 5
+Refreshing checks status every 5 seconds. Press Ctrl+C to quit.
+
+Some checks are still pending
+0 cancelled, 0 failing, 0 successful, 0 skipped, and 1 pending checks
+
+   NAME                        DESCRIPTION  ELAPSED  URL
+*  tests/tests (pull_request)                        https://github.com/YOUR-NAME/pulse/...
+[…]
+All checks were successful
+0 cancelled, 0 failing, 1 successful, 0 skipped, and 0 pending checks
+
+   NAME                        DESCRIPTION  ELAPSED  URL
+✓  tests/tests (pull_request)               11s      https://github.com/YOUR-NAME/pulse/...</code></pre>
+  </div>
+  <p>The pull request as a reviewer sees it, with its check, and the merge box's state as GitHub reports it: <code>CLEAN</code> means nothing blocks the merge.</p>
+  <div class="transcript" data-source="d3-pr-view.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · step 9 · account and repository names replaced</p>
+<pre><code>$ gh pr view 2
+Report a café with no responses instead of crashing YOUR-NAME/pulse#2
+Open • YOUR-NAME wants to merge 1 commit into main from 1-empty-cafe-crash • about 58 minutes ago
++10 -1 • ✓ Checks passing
+
+
+  Closes #1
+
+  ## What changed
+
+  weekly_report now writes no responses yet for a café that has no responses, instead of asking
+  nps() to divide by zero.
+
+  ## Why
+
+  Dockside opened on Saturday and has no survey responses yet, so Monday's report crashed for
+  every café.
+
+  ## How I checked
+
+  • Wrote test_a_cafe_with_no_responses_says_so first and watched it fail with ZeroDivisionError.
+  • python -m pytest -q: 16 passed.
+  • python -m pulse data/2026-w49.csv prints the full report; the last line is Dockside      no
+  responses yet.
+
+  ## Acceptance criteria
+
+  [x] python -m pulse data/2026-w49.csv prints the whole report without an error.
+  [x] A café with no responses shows no responses yet where its NPS would be.
+  [x] Every other line of the report is unchanged (the existing report tests still pass).
+  [x] A test covers a café with no responses.
+
+
+View this pull request on GitHub: https://github.com/YOUR-NAME/pulse/pull/2
+
+$ gh pr checks 2
+All checks were successful
+0 cancelled, 0 failing, 1 successful, 0 skipped, and 0 pending checks
+
+   NAME                        DESCRIPTION  ELAPSED  URL
+✓  tests/tests (pull_request)               11s      https://github.com/YOUR-NAME/pulse/...
+
+$ gh pr view 2 --json mergeStateStatus,reviewDecision,statusCheckRollup --jq '{merge: .mergeStateStatus, review: .reviewDecision, checks: [.statusCheckRollup[] | {name, conclusion}]}'
+{
+  "checks": [
+    {
+      "conclusion": "SUCCESS",
+      "name": "tests"
+    }
+  ],
+  "merge": "CLEAN",
+  "review": ""
+}</code></pre>
+  </div>
+
+  <p>Step 10. Recorded outside a terminal, <code>gh pr merge</code> shows only what git prints as it brings <code>main</code> up to date. In a terminal it also says, with a tick, that it squashed and merged the pull request and deleted the branch, here and on GitHub: <a href="https://github.com/cli/cli/blob/v2.100.0/pkg/cmd/pr/merge/merge.go">its source</a> prints those lines only to a terminal. Then <code>gh issue view 1</code> shows the issue closed, though nobody closed it. Here <code>[…]</code> marks the rest of the issue, left out.</p>
+  <div class="transcript" data-source="d3-merge.txt" data-lines="1-15,66-76">
+    <p class="transcript-label">Recorded 7 December 2026 · step 10 · account and repository names replaced</p>
+<pre><code>$ gh pr merge --squash --delete-branch
+From https://github.com/YOUR-NAME/pulse
+ * branch            main       -&gt; FETCH_HEAD
+   c2c0285..28ec39f  main       -&gt; origin/main
+Updating c2c0285..28ec39f
+Fast-forward
+ pulse/report.py      | 6 +++++-
+ tests/test_report.py | 5 +++++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+$ gh issue view 1
+title:	Bug: report crashes when a café has no responses yet
+state:	CLOSED
+author:	YOUR-NAME
+labels:	bug
+[…]
+$ git switch main
+Your branch is up to date with 'origin/main'.
+Already on 'main'
+
+$ git pull
+Already up to date.
+
+$ git log --oneline
+28ec39f Report a café with no responses instead of crashing (#2)
+c2c0285 Add week 49 and the new Dockside café
+4292058 Start from the pulse kit</code></pre>
+  </div>
+  <p>Then the three checks under <a href="#solution">Solution</a>: what closed the issue and why, which branches GitHub still has, and the report on <code>main</code>.</p>
+  <div class="transcript" data-source="d3-after-merge.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · after step 10 · account and repository names replaced</p>
+<pre><code>$ gh issue view 1 --json state,stateReason,closedByPullRequestsReferences --jq '{state, stateReason, closedBy: [.closedByPullRequestsReferences[].number]}'
+{"closedBy":[2],"state":"CLOSED","stateReason":"COMPLETED"}
+
+$ git ls-remote --heads origin
+28ec39f738ab8793ac538b8b6bd91d1282ec5be3	refs/heads/main
+
+$ python -m pulse data/2026-w49.csv
+Fernhill Cafés · customer pulse
+Source: 2026-w49.csv
+
+All cafés     NPS +3   (324 responses)
+
+Harbour St    NPS +1
+Mill Lane     NPS +17
+Old Market    NPS +2
+Riverside     NPS -4
+Station Rd    NPS -15
+Dockside      no responses yet</code></pre>
+  </div>
+
+  <h2 id="solution">Solution: what you should end with</h2>
+  <p>This is <code>pr.md</code>, the description. Each tick has its evidence above it, under "How I checked".</p>
+<pre><code>Closes #1
+
+## What changed
+
+`weekly_report` now writes `no responses yet` for a café that has no responses, instead of asking `nps()` to divide by zero.
+
+## Why
+
+Dockside opened on Saturday and has no survey responses yet, so Monday's report crashed for every café.
+
+## How I checked
+
+- Wrote `test_a_cafe_with_no_responses_says_so` first and watched it fail with `ZeroDivisionError`.
+- `python -m pytest -q`: 16 passed.
+- `python -m pulse data/2026-w49.csv` prints the full report; the last line is `Dockside      no responses yet`.
+
+## Acceptance criteria
+
+- [x] `python -m pulse data/2026-w49.csv` prints the whole report without an error.
+- [x] A café with no responses shows `no responses yet` where its NPS would be.
+- [x] Every other line of the report is unchanged (the existing report tests still pass).
+- [x] A test covers a café with no responses.</code></pre>
+  <p>After the merge:</p>
+  <ul>
+    <li>Issue #1 is closed as completed, and its sidebar lists pull request #2 under <strong>Development</strong>. Nobody closed it by hand: the closing keyword did, because the pull request targeted the default branch.</li>
+    <li><code>main</code> has one new commit for the whole pull request, and the branch is gone from GitHub.</li>
+    <li>On <code>main</code>, <code>python -m pulse data/2026-w49.csv</code> prints the full report, ending with <code>Dockside      no responses yet</code>.</li>
+  </ul>
+
+  <div class="callout ds">
+    <p class="callout-title">Read it as a record</p>
+    <p>Six months from now, someone asks why Dockside's line says <q>no responses yet</q>. The squash commit on <code>main</code> leads to pull request #2, which shows the failing test, the evidence and the check; that leads to issue #1, which quotes Ines and says what was asked. This chain, request to change to evidence, is what you will read when an agent made the change: <a href="../lessons/0006-when-the-agent-opens-the-pull-request.html">lesson 6</a> calls it the trace.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Practise reviewing</p>
+    <p>The <a href="../tutor.html#pull-requests">pull request tutor</a> gives you a small pull request whose check is green and whose description is confident, and coaches you to judge it against its issue.</p>
+  </div>
+
+  <p class="meta">Recorded on 7 December 2026 with git 2.52, GitHub CLI 2.100 and Python 3.14 in a private practice repository. Account and repository names are replaced. Fernhill Cafés and Dockside are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0002-a-message-becomes-an-issue.html"><span>Demonstration 2</span>A customer's message becomes an issue</a>
+    <a class="next" href="0004-red-green-required.html"><span>Demonstration 4</span>Red, then required, then green</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

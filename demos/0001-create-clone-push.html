@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration 1: Create, clone, push · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="A repository on GitHub, a clone on your laptop, the practice kit committed and pushed, and the first automated check, step by step with the transcript of a real run.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Demonstration 1 of 5 · lab · about 10 minutes</p>
+  <h1>Create, clone, push</h1>
+  <p class="lede">A repository on GitHub, a copy on your laptop, the practice kit committed and pushed, and the first automated check, start to finish. If you completed the <a href="../setup.html">setup page</a>, you have done this already: use this page to compare what you saw.</p>
+
+  <div class="callout win">
+    <p class="callout-title">What this shows</p>
+    <ul>
+      <li>Your work lives in three places: the files in your folder, the history in your local <a href="../reference/glossary.html#repository">repository</a>, and the copy on GitHub.</li>
+      <li>A <a href="../reference/glossary.html#commit">commit</a> records a snapshot locally; only a <a href="../reference/glossary.html#push">push</a> sends it to GitHub.</li>
+      <li>The first <a href="../reference/glossary.html#check">check</a> runs on GitHub's machines, not on yours, every time you push.</li>
+    </ul>
+  </div>
+
+  <h2 id="need">You need</h2>
+  <p>git and the GitHub CLI, installed and signed in (<a href="../setup.html#git">setup steps 1 to 3</a>), and the kit unzipped in your Downloads folder as <code>pulse-kit</code>. Use Git Bash on Windows, or Terminal on macOS and Linux.</p>
+
+  <h2 id="steps">Steps</h2>
+  <ol>
+    <li><strong>Create the repository on GitHub, with a README, and clone it.</strong>
+      <pre><code>gh repo create pulse --public --add-readme --clone
+cd pulse</code></pre>
+      <p>On the web this is <a href="https://github.com/new?name=pulse&amp;visibility=public">github.com/new</a> with <strong>Add README</strong> ticked, then <code>gh repo clone YOUR-NAME/pulse</code>. Make it public: rulesets and required form fields, which assignment 2 uses, work on public repositories with a free account.</p></li>
+    <li><strong>Look before you change anything.</strong>
+      <pre><code>git log --oneline
+ls -A
+git remote -v</code></pre>
+      <p>One commit, which GitHub made for the README. The hidden <code>.git</code> folder is the repository itself. <code>origin</code> is the name your clone uses for the copy on GitHub.</p></li>
+    <li><strong>Copy the kit in.</strong> The <code>/.</code> at the end copies the hidden files too, such as <code>.github</code>, which holds the workflow.
+      <pre><code>cp -R ~/Downloads/pulse-kit/. .</code></pre></li>
+    <li><strong>See what git sees.</strong>
+      <pre><code>git status --short</code></pre>
+      <p><code>M</code> marks a file git already tracks that has changed (the kit's README replaced GitHub's). <code>??</code> marks files git has never seen.</p></li>
+    <li><strong>Stage and commit.</strong>
+      <pre><code>git add -A
+git commit -m "Add the pulse kit"
+git log --oneline</code></pre>
+      <p>Two commits now, and the new one is only on your laptop.</p></li>
+    <li><strong>Push.</strong>
+      <pre><code>git push</code></pre>
+      <p>Read the last line, such as <code>4ae77c3..b64a36d  main -&gt; main</code>: GitHub's <code>main</code> moved from the old commit to the new one.</p></li>
+    <li><strong>Watch the first check.</strong>
+      <pre><code>gh run list --limit 1</code></pre>
+      <p>The push started the kit's workflow, <code>tests</code>. Run the command again after a minute, or open the <strong>Actions</strong> tab, until the status is a tick.</p></li>
+  </ol>
+
+  <h2 id="run">The run</h2>
+  <p>The same steps, recorded. The practice run made a private repository so that it could be deleted afterwards; yours must be public. The <code>-q</code> on <code>git commit</code> only hides its summary.</p>
+  <div class="transcript" data-source="d1-create-clone-push.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · Git Bash on Windows · account and repository names replaced</p>
+<pre><code>$ gh repo create pulse --private --add-readme --clone
+✓ Created repository YOUR-NAME/pulse on github.com
+  https://github.com/YOUR-NAME/pulse
+Cloning into 'pulse'...
+
+$ git log --oneline
+4ae77c3 Initial commit
+
+$ ls -A
+.git
+README.md
+
+$ cp -R ../Downloads/pulse-kit/. .
+
+$ git status --short
+ M README.md
+?? .gitattributes
+?? .github/
+?? .gitignore
+?? CLAUDE.md
+?? assignments/
+?? data/
+?? evals/
+?? pulse/
+?? pyproject.toml
+?? requirements-dev.txt
+?? tests/
+?? tools/
+?? world/
+
+$ git add -A
+
+$ git commit -q -m "Add the pulse kit"
+
+$ git log --oneline
+b64a36d Add the pulse kit
+4ae77c3 Initial commit
+
+$ git push
+To https://github.com/YOUR-NAME/pulse.git
+   4ae77c3..b64a36d  main -&gt; main
+
+$ gh run list --limit 1
+STATUS  TITLE              WORKFLOW  BRANCH  EVENT  ID           ELAPSED  AGE
+*       Add the pulse kit  tests     main    push   47821066778  4s       less than a minute ago</code></pre>
+  </div>
+  <p>The <code>*</code> in the last line means the run was still going. A few minutes later:</p>
+  <div class="transcript" data-source="d1-first-check.txt">
+    <p class="transcript-label">Recorded 7 December 2026 · the same run, finished</p>
+<pre><code>$ gh run view 47821066778
+
+✓ main tests · 47821066778
+Triggered via push about 29 minutes ago
+
+JOBS
+✓ tests in 10s (ID 146635405967)
+
+For more information about the job, try: gh run view --job=146635405967
+View this run on GitHub: https://github.com/YOUR-NAME/pulse/actions/runs/47821066778
+
+$ gh run list --workflow tests --branch main --limit 1
+STATUS  TITLE              WORKFLOW  BRANCH  EVENT  ID           ELAPSED  AGE
+✓       Add the pulse kit  tests     main    push   47821066778  14s      about 29 minutes ago</code></pre>
+  </div>
+
+  <h2 id="solution">Solution: what you should end with</h2>
+  <ul>
+    <li><code>git log --oneline</code> shows two commits, <code>Add the pulse kit</code> above <code>Initial commit</code>, and GitHub's <strong>Code</strong> tab shows the kit's README.</li>
+    <li><code>git status</code> says <q>nothing to commit, working tree clean</q>: everything you have is committed and pushed.</li>
+    <li>The <strong>Actions</strong> tab, and <code>gh run list</code>, show one run of <code>tests</code> on <code>main</code> with a tick. Its one job, <code>tests</code>, is the check that assignment 2 makes required.</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <caption>If it went wrong</caption>
+      <thead><tr><th scope="col">You see</th><th scope="col">Cause and fix</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>cp: cannot stat</code></th><td>The kit is not at <code>~/Downloads/pulse-kit</code>. Find it with <code>ls ~/Downloads</code> and use the folder it is in.</td></tr>
+        <tr><th scope="row">No <code>.github/</code> in <code>git status</code></th><td>The files were copied with a file manager, which skipped the hidden ones. Run the <code>cp -R</code> command above.</td></tr>
+        <tr><th scope="row"><code>Author identity unknown</code></th><td>git does not know your name and email yet. Do <a href="../setup.html#configure">setup step 2</a>, then commit again.</td></tr>
+        <tr><th scope="row">The push is rejected</th><td>GitHub has a commit you do not, for example from an edit on the web. Run <code>git pull</code>, then <code>git push</code>.</td></tr>
+        <tr><th scope="row"><code>gh run list</code> shows nothing</th><td>The workflow file did not arrive. Check that <code>.github/workflows/tests.yml</code> exists, then commit and push it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Not sure what a command did?</p>
+    <p>The <a href="../tutor.html#loop">git tutor</a> has you predict each command's output in a throwaway folder, then explains the difference.</p>
+  </div>
+
+  <p class="meta">Recorded on 7 December 2026 with git 2.52 and GitHub CLI 2.100 in a private practice repository. Account and repository names are replaced with <code>YOUR-NAME</code> and <code>pulse</code>. Fernhill Cafés is invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="../index.html#demos"><span>Back</span>All demonstrations</a>
+    <a class="next" href="0002-a-message-becomes-an-issue.html"><span>Demonstration 2</span>A customer's message becomes an issue</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

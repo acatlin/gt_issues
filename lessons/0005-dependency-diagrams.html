@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5: Dependency diagrams · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="Record which issues wait for which on GitHub with sub-issues and blocked-by links, draw the dependency diagram in Mermaid, keep it free of loops, find the frontier that several agents can take at once, split work into tracer bullets, and read the second dependency diagram: the CI job graph.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons" aria-current="true">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <ol class="lesson-steps" aria-hidden="true">
+    <li class="past"></li><li class="past"></li><li class="past"></li><li class="past"></li><li aria-current="step"></li><li></li>
+  </ol>
+  <p class="eyebrow">Lesson 5 of 6 · about 13 minutes</p>
+  <h1>Dependency diagrams</h1>
+  <p class="lede">A customer's request rarely fits in one issue. Split it, and some pieces must wait for others. Draw which wait for which, and the drawing tells you what can start today, what two agents could build at once, and where the plan has gone round in a circle.</p>
+
+  <div class="callout win">
+    <p class="callout-title">By the end you can</p>
+    <p>Draw the <a href="../reference/glossary.html#dependency-diagram">dependency diagram</a> of a set of issues, record it on GitHub, and name <strong>the frontier</strong>: the issues that could go to agents now, at the same time.</p>
+  </div>
+
+  <h2 id="relations">Two relations, two questions</h2>
+  <p>GitHub can link one <a href="../reference/glossary.html#issue">issue</a> to another in two ways.</p>
+  <p>A <a href="../reference/glossary.html#sub-issue">sub-issue</a> answers <q>what is this part of?</q> The customer's request becomes a parent issue, and each piece of the work becomes one of its sub-issues: <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues">You can add up to 100 sub-issues per parent issue and create up to eight levels of nested sub-issues.</a></q></p>
+  <p>A dependency answers <q>what must happen first?</q> In the issue's sidebar, under Relationships, you mark it as <a href="../reference/glossary.html#blocked-by">blocked by</a> another issue, or as blocking one. GitHub then marks the waiting issue with a <q>Blocked</q> icon on the repository's Issues page, <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies">so you can easily identify bottlenecks</a></q>. Dependencies come with the Free plan, and the search filters <code>is:blocked</code> and <code>is:blocking</code> find them.<span class="snref"></span><span class="sidenote">The filters, and a limit of 50 issues for each kind of relationship, are in <a href="https://blog.github.com/changelog/2025-08-21-dependencies-on-issues/">GitHub's announcement of August 2025</a>. The documentation page states no limit.</span> From the terminal, <code>gh issue edit 1 --add-sub-issue 4</code> makes #4 a sub-issue of #1, and <code>gh issue edit 4 --add-blocked-by 3</code> records that #4 waits for #3.</p>
+  <p>Keep the two apart. Two sub-issues of one parent may be independent or not; only a dependency records that one must wait for the other.</p>
+  <p>GitHub also checks less than you might expect. It refuses an issue marked as blocked by itself, and a loop between two issues, but in a test it accepted a longer loop: #4 blocked by #8, while #8 waited, through #5, for #4.<span class="snref"></span><span class="sidenote">Observed, not documented. The test ran on a practice repository on 7 December 2026. The two refusals read <q>Target issue cannot be the same as the source issue</q> and <q>this dependency would create a cycle where the target is already blocked by the source</q>. Neither the <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies">documentation page</a> nor the <a href="https://docs.github.com/en/rest/issues/issue-dependencies">REST reference</a> mentions loops, so the behaviour could change. Check your own diagram either way.</span> In a loop, each issue waits for another that waits for it, so none of them can ever start. Keeping loops out is your job.</p>
+
+  <h2 id="frontier">Draw it, then work the frontier</h2>
+  <p>A dependency diagram draws each issue as a box and each <q>blocked by</q> as an arrow, from the blocker to the issue that waits for it. With no loops it is a directed acyclic graph, a DAG, and Python's documentation states why that matters: <q><a href="https://docs.python.org/3/library/graphlib.html">A complete topological ordering is possible if and only if the graph has no directed cycles</a></q>. A topological ordering is one in which every arrow points forward. It is a valid sequence for the work, and there are usually several.</p>
+  <p>An invented case: a tool library, a community shop that lends drills and ladders, writes: <q>Members keep coming in for tools that are already out. Can they reserve online, and get a reminder when a loan is due back?</q> That request becomes issue #1. Split into five sub-issues, each something you could show working, it looks like this.</p>
+  <div class="table-wrap">
+    <table>
+      <caption>Issue #1, split into five sub-issues</caption>
+      <thead><tr><th scope="col">Issue</th><th scope="col">What you can demo when it is done</th><th scope="col">Blocked by</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">#2</th><td>A member opens a tool's page and sees <q>in</q>, or <q>out, due back 14 March</q>.</td><td>None</td></tr>
+        <tr><th scope="row">#3</th><td>A member reserves a tool that is in, for a collection day.</td><td>#2</td></tr>
+        <tr><th scope="row">#4</th><td>A borrower gets an email the day before a loan is due back.</td><td>#2</td></tr>
+        <tr><th scope="row">#5</th><td>The volunteer at the desk sees today's collections.</td><td>#3</td></tr>
+        <tr><th scope="row">#6</th><td>A borrower whose tool someone has reserved is told so in the reminder.</td><td>#3, #4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Put the diagram where everyone will look for it, in the parent issue's body. GitHub draws <a href="../reference/glossary.html#mermaid">Mermaid</a> diagrams in issues; you <q><a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams">add Mermaid syntax inside a fenced code block with the <code>mermaid</code> language identifier</a></q>, like this:</p>
+<pre><code>```mermaid
+flowchart TD
+  I2["#2 Show if a tool is in"]
+  I3["#3 Reserve a tool"]
+  I4["#4 Due-back reminder"]
+  I5["#5 Desk list for today"]
+  I6["#6 Nudge when someone waits"]
+  I2 --&gt; I3
+  I2 --&gt; I4
+  I3 --&gt; I5
+  I3 --&gt; I6
+  I4 --&gt; I6
+```</code></pre>
+  <p>The diagram is text, so a pull request can change it and a reviewer can read the change. Nothing keeps it in step with the <q>blocked by</q> links, though. When the two disagree, one of them is wrong.</p>
+  <p>Matt Pocock's <code>/to-tickets</code> skill, which you will meet in assignment 3, closes its last step with the rule for working the result: <q><a href="https://github.com/mattpocock/skills/blob/b2fb441/skills/engineering/to-tickets/SKILL.md">Work the frontier: any ticket whose blockers are all done.</a></q> The <a href="../reference/glossary.html#frontier">frontier</a> is the set of open issues with no open blockers. Python's <code>graphlib</code> computes the same set. Of its <code>get_ready()</code>, the documentation says: <q>Initially it returns all nodes with no predecessors</q>, and after that, <q>all new nodes that have all their predecessors already processed</q>.</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 480 252" role="img" aria-label="A dependency diagram of five issues for a tool library, drawn the morning after issue 2 merged. Issue 2, show if a tool is in, is closed. Arrows run from issue 2 to issue 3, reserve a tool, and to issue 4, due-back reminder. Issues 3 and 4 are ready, and a dashed outline marks them as the frontier. An arrow runs from issue 3 to issue 5, desk list for today, which waits for 3. Arrows run from issues 3 and 4 to issue 6, nudge when someone waits, which waits for both. A note says that an arrow runs from a blocker to the issue that waits for it.">
+      <defs>
+        <marker id="l5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="arrowhead" d="M0 0L10 5L0 10z"/>
+        </marker>
+      </defs>
+      <text class="t-accent" x="238" y="15" text-anchor="middle">the frontier</text>
+      <rect class="box-accent dashed" x="166" y="22" width="144" height="208" rx="8"/>
+      <rect class="m-merge" x="6" y="93" width="124" height="46" rx="6"/>
+      <text x="68" y="112" text-anchor="middle">#2 Show if a</text>
+      <text x="68" y="128" text-anchor="middle">tool is in</text>
+      <text class="t-small" x="68" y="156" text-anchor="middle">closed</text>
+      <rect class="m-issue" x="176" y="36" width="124" height="46" rx="6"/>
+      <text x="238" y="55" text-anchor="middle">#3 Reserve</text>
+      <text x="238" y="71" text-anchor="middle">a tool</text>
+      <text class="t-small" x="238" y="98" text-anchor="middle">ready</text>
+      <rect class="m-issue" x="176" y="150" width="124" height="46" rx="6"/>
+      <text x="238" y="169" text-anchor="middle">#4 Due-back</text>
+      <text x="238" y="185" text-anchor="middle">reminder</text>
+      <text class="t-small" x="238" y="212" text-anchor="middle">ready</text>
+      <rect class="box-plain" x="350" y="36" width="124" height="46" rx="6"/>
+      <text x="412" y="55" text-anchor="middle">#5 Desk list</text>
+      <text x="412" y="71" text-anchor="middle">for today</text>
+      <text class="t-small" x="412" y="98" text-anchor="middle">waits for #3</text>
+      <rect class="box-plain" x="350" y="150" width="124" height="46" rx="6"/>
+      <text x="412" y="169" text-anchor="middle">#6 Nudge when</text>
+      <text x="412" y="185" text-anchor="middle">someone waits</text>
+      <text class="t-small" x="412" y="212" text-anchor="middle">waits for #3 and #4</text>
+      <path class="line" d="M130 106L173 62" marker-end="url(#l5-arrow)"/>
+      <path class="line" d="M130 126L173 170" marker-end="url(#l5-arrow)"/>
+      <path class="line" d="M300 59H347" marker-end="url(#l5-arrow)"/>
+      <path class="line" d="M300 74L347 159" marker-end="url(#l5-arrow)"/>
+      <path class="line" d="M300 173H347" marker-end="url(#l5-arrow)"/>
+      <text class="t-small" x="240" y="246" text-anchor="middle">An arrow runs from a blocker to the issue that waits for it.</text>
+    </svg>
+    <figcaption>The tool library's plan on the morning after #2 merged. Every blocker of #3 and #4 is closed, so two agents could start now, while #5 and #6 wait. The example is invented; the rule for the frontier is from Pocock's <code>/to-tickets</code> skill.</figcaption>
+  </figure>
+
+  <p>Each issue on the frontier can go to its own <a href="../reference/glossary.html#agent">agent</a>, in its own session, at the same time. Pocock's guide to the skill puts dispatch in one line: <q><a href="https://www.aihero.dev/skills-to-tickets">count the tickets with no open blockers, and open that many agent sessions</a></q>. When one closes, look again. Closing #3 puts #5 on the frontier; #6 joins only when #4 has closed too. The widest frontier is the most agents the plan can use at once. Here it is two.</p>
+
+  <h2 id="slices">Slices, not layers</h2>
+  <p>The diagram's shape depends on how you split the request. The obvious way is by layer: one issue for the database tables, one for the logic, one for the pages, one for the tests. Pocock's guide names the trouble: <q><a href="https://www.aihero.dev/skills-to-tickets">A horizontal slice ships one layer of the change. Nothing works until every layer has landed, and each ticket's acceptance criteria have to reach into work that another ticket owns.</a></q> Drawn, a split by layer tends to be one long chain: one issue on the frontier at a time, and nothing to show the customer until the last one lands.</p>
+  <p>The alternative is the <a href="../reference/glossary.html#tracer-bullet">tracer bullet</a>, an idea from <cite>The Pragmatic Programmer</cite> that Pocock applies to agents: <q><a href="https://www.aihero.dev/tracer-bullets">a small, end-to-end slice of functionality that touches all the layers of your system at once</a></q>. Every row of the tool library's table is one: #2 needs a little data, a little logic and one page, and you can watch it work. Pocock's test for each issue is a single question: <q>what can I demo when this is done? A ticket with no answer is a horizontal slice.</q> He also sizes each one <q>to fit in a single fresh context window, because a session that has never seen your spec will pick the ticket up</q>.</p>
+  <p>Slicing matters more for an agent than for a person. Left to itself, the tracer-bullet post says, an agent <q>just keeps going, building entire layers in isolation, without ever testing whether the critical path actually works</q>. A thin first slice tests the whole path before anything is built on top of it.<span class="snref"></span><span class="sidenote">The guide also tells of a team whose 26 tickets, split by layer, took <q>roughly twenty agent runs per closed ticket, about three quarters of them rework</q>. It names no team and gives no source, so read it as an anecdote.</span></p>
+
+  <h2 id="jobs">The other diagram: the job graph</h2>
+  <p>You met a second dependency diagram in <a href="0004-checks-are-the-first-evaluation.html">lesson 4</a>. In a GitHub Actions <a href="../reference/glossary.html#workflow">workflow</a>, <a href="../reference/glossary.html#job">jobs</a> <q><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">run in parallel by default</a></q>, and the <code>needs</code> keyword makes one wait for others. GitHub's own example:</p>
+<pre><code>jobs:
+  job1:
+  job2:
+    needs: job1
+  job3:
+    needs: [job1, job2]</code></pre>
+  <p>Here <code>job1</code> must succeed before <code>job2</code> begins, and <code>job3</code> waits for both. Every run draws this diagram for you. In the run's visualization graph, <q><a href="https://docs.github.com/en/actions/how-tos/monitor-workflows/use-the-visualization-graph">Lines between jobs indicate dependencies.</a></q></p>
+  <p>The vocabulary carries over: a job's <code>needs</code> are its blockers, and the jobs whose needs have all succeeded are a frontier that runs at once. What differs is who enforces the arrows. GitHub Actions will not start a job early, and <q>If a job fails or is skipped, all jobs that need it are skipped</q> unless a condition says otherwise. An issue's <q>blocked by</q> is a record and an icon, and nothing in GitHub's documentation says it stops anyone, person or agent, from starting the work. GitHub enforces the job graph. You enforce the issue graph.</p>
+
+  <div class="callout ds">
+    <p class="callout-title">In your language</p>
+    <p>A dependency diagram is a pipeline's DAG with tickets in place of steps, and Python's standard library already holds the algorithm. In <a href="https://docs.python.org/3/library/graphlib.html"><code>graphlib</code></a>, <code>TopologicalSorter</code> gives you an order, <code>get_ready()</code> hands you the frontier, and <code>prepare()</code> raises <code>CycleError</code> if the graph has a loop. Put a backlog's <q>blocked by</q> lines into a dictionary and it will find the loop that GitHub let through. The analogy breaks at the edges. In a pipeline, an edge is a fact: this step reads that table. A ticket's edge is someone's judgement about what must exist first, and a wrong one fails quietly. An agent waits for nothing, or two agents build on guesses about each other's work.</p>
+  </div>
+
+  <div class="reveal" id="l5-loop" data-min-chars="140">
+    <p class="reveal-title">Your turn: split a request, find the loop</p>
+    <p>An invented request:</p>
+    <blockquote>
+      <p>Students should be able to enrol on a course online and pay the fee. And each teacher needs the class register before the first evening.</p>
+      <footer>Director of a community language school</footer>
+    </blockquote>
+    <p>A colleague's first split, with each issue's <q>blocked by</q> line:</p>
+    <ul>
+      <li><strong>#31</strong> Show this term's courses, with places left. Blocked by: none.</li>
+      <li><strong>#32</strong> Enrol on a course. Blocked by: #31, #34.</li>
+      <li><strong>#33</strong> Email a confirmation of enrolment with a reference. Blocked by: #32.</li>
+      <li><strong>#34</strong> Take the fee by card, quoting the enrolment reference. Blocked by: #33.</li>
+      <li><strong>#35</strong> Show each teacher the register for their class. Blocked by: #32.</li>
+      <li><strong>#36</strong> Create the tables for courses, enrolments and payments. Blocked by: none.</li>
+    </ul>
+    <p>Before you read on, draw the diagram and find the loop. Break it with a decision about the product, not by deleting an arrow at random. Then name the issue that is a layer rather than a slice, and give the frontier on the first day.</p>
+    <label for="l5-answer">Your diagram, your fix and your frontier</label>
+    <textarea id="l5-answer" rows="7"></textarea>
+    <p class="reveal-hint">The button unlocks once you have written a few sentences. Producing an answer first is what makes the worked one stick.</p>
+    <button type="button" class="button" data-reveal hidden>Compare with a worked answer</button>
+    <div class="reveal-answer">
+      <p><strong>The loop.</strong> #32 → #33 → #34 → #32. An enrolment waits for the fee, the fee waits for the confirmation's reference, and the confirmation waits for an enrolment. Each arrow sounds sensible on its own. Together they mean that none of the three can start, and GitHub would have recorded all three.</p>
+      <p><strong>The fix.</strong> Decide which comes first. The thinnest slice through every layer is an enrolment with no payment at all, the fee paid at the first class. So #32 is no longer blocked by #34, the enrolment makes the reference, and #34 becomes a later slice, blocked by #32. Whether the school will take fees at the first class, even for one term, is the director's call, so ask.</p>
+      <p><strong>The layer.</strong> #36: you cannot demo a table. Fold each table into the first slice that needs it: courses into #31, enrolments into #32, payments into #34.</p>
+      <p><strong>The frontier.</strong> On the first day, with #36 folded in, #31 alone. Then #32. Then #33, #34 and #35 together: three agents at once, where the loop allowed none. One valid order is 31, 32, 33, 34, 35.</p>
+      <p>Yours may break the loop elsewhere. Paying first and enrolling second also works, if that is what the director wants. Check three things. Does every arrow mean <q>must be closed before</q>, and nothing weaker? Did your fix change something about the product, and did you note who must agree to it? Does every issue that is left answer <q>what can I demo when this is done?</q></p>
+    </div>
+  </div>
+
+  <div class="callout source">
+    <p class="callout-title">Read this next · 4 minutes</p>
+    <p><a href="https://www.aihero.dev/tracer-bullets">Matt Pocock, <cite>Tracer Bullets: Keeping AI Slop Under Control</cite></a> (AI Hero, January 2026). A short case for building one thin slice end to end before anything else, with the prompt he gives his agent. Then, with eight more minutes, his <a href="https://www.aihero.dev/skills-to-tickets">guide to the <code>/to-tickets</code> skill</a>, on turning a plan into slices with their <q>blocked by</q> edges.</p>
+    <p>Bear in mind who is speaking. Pocock wrote the skills this course uses, and AI Hero is his own site, where he also offers courses. He reports what has worked for him. Neither page is a study, and the guide's 26-ticket story has no source.</p>
+  </div>
+
+  <div class="callout ask">
+    <p class="callout-title">Ask the tutor</p>
+    <p>Anything unclear? Ask. Take the <a href="../tutor.html#dependencies">dependencies prompt</a> from the AI tutor page into a chat, paste in a request you have been given, and split it with the tutor asking the questions: what can you demo, what must come first, and where is the frontier? The terms on this page are in the <a href="../reference/glossary.html">glossary</a>; keep the <a href="../reference/cheat-sheet.html">cheat sheet</a> open for the commands.</p>
+  </div>
+
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <h2 class="quiz-title" id="quiz-title">Check yourself</h2>
+    <p class="quiz-intro">Seven questions, from memory. You see why as soon as you answer.</p>
+    <script type="application/json">
+{
+  "id": "lesson-5",
+  "questions": [
+    {
+      "id": "l5-q1",
+      "prompt": "Issue #9 is blocked by #7 and #8. #7 is closed and #8 is still open. Can #9 go to an agent now?",
+      "options": ["Yes, since half its blockers are closed", "No, since one blocker is still open", "Yes, since GitHub shows it as unblocked", "No, since its parent issue is open"],
+      "answer": 1,
+      "why": "An issue is on the frontier only when every one of its blockers is closed. #8 is open, so #9 waits; it joins the frontier when #8 closes."
+    },
+    {
+      "id": "l5-q2",
+      "prompt": "Which of these issues is a horizontal slice?",
+      "options": ["A member can cancel a reservation", "The desk sees today's collections list", "A borrower gets a reminder email", "Create every table the bookings need"],
+      "answer": 3,
+      "why": "Ask what you could demo when it is done. A set of tables shows nothing on its own. The other three are thin paths through every layer that a person can watch working."
+    },
+    {
+      "id": "l5-q3",
+      "prompt": "You add every 'blocked by' link, and GitHub accepts them all. What do you still have to check yourself?",
+      "options": ["That the links contain no loop", "That every issue has a label", "That each issue has one assignee", "That the parent has a milestone"],
+      "answer": 0,
+      "why": "GitHub refuses a loop between two issues, but in a test it accepted a longer one through three. In a loop none of the issues can ever start, so finding one is your job."
+    },
+    {
+      "id": "l5-q4",
+      "prompt": "Issues #4 and #5 are both sub-issues of #1. What does that tell you about #4 and #5?",
+      "options": ["#4 must be finished before #5", "#5 must be finished before #4", "Nothing about which one comes first", "They must go to one agent"],
+      "answer": 2,
+      "why": "A sub-issue records that a piece of work is part of a larger one. Only a dependency, 'blocked by' or 'blocking', says that one issue must wait for another."
+    },
+    {
+      "id": "l5-q5",
+      "prompt": "In a workflow, job3 needs job1 and job2. job1 fails. What happens to job3?",
+      "options": ["It runs anyway, after job2", "It is skipped as well", "It waits for a re-run", "It runs with a warning"],
+      "answer": 1,
+      "why": "If a job fails or is skipped, every job that needs it is skipped, unless a condition says otherwise. GitHub enforces the job graph; the issue graph is yours to enforce."
+    },
+    {
+      "id": "l5-q6",
+      "prompt": "#2 blocks #3 and #4, and #3 blocks #5. Which order could the work follow?",
+      "options": ["#3, #2, #4, #5", "#2, #5, #3, #4", "#4, #2, #3, #5", "#2, #4, #3, #5"],
+      "answer": 3,
+      "why": "A topological order puts every blocker before the issues it blocks. #4 may come before #3, because no arrow links them, but #2 must come first and #5 must come after #3."
+    },
+    {
+      "id": "l5-q7",
+      "prompt": "The Mermaid diagram in the parent issue shows #6 waiting for #4, but #6 has no 'blocked by' link on GitHub. What should you do?",
+      "options": ["Make the two records agree again", "Trust the diagram and ignore GitHub", "Trust GitHub and delete the diagram", "Close #6 and then reopen it"],
+      "answer": 0,
+      "why": "Nothing keeps the Mermaid text and the links in step. When they disagree, one of them is wrong: decide which, and fix it, so that people and agents read the same plan."
+    }
+  ]
+}
+    </script>
+    <p class="quiz-fallback">The quiz needs JavaScript. Without it, cover the page and answer from memory: how does a sub-issue differ from a dependency, what is the frontier, and why must the diagram have no loop?</p>
+  </section>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals. The tool library and the language school are invented.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="0004-checks-are-the-first-evaluation.html"><span>Lesson 4</span>Checks are the first evaluation</a>
+    <a class="next" href="0006-when-the-agent-opens-the-pull-request.html"><span>Lesson 6</span>When the agent opens the pull request</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>

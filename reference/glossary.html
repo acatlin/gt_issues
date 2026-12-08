@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Issues and Pull Requests for Agentic Work</title>
+<meta name="description" content="Fifty terms used in the course, each with one meaning and its source: git, issues, pull requests, checks and CI, dependency diagrams, and the vocabulary of agent traces and evals.">
+<link rel="stylesheet" href="../assets/css/course.css">
+<script src="../assets/js/course.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="site-title" href="../index.html">Issues and Pull Requests <span>for Agentic Work</span></a>
+    <nav aria-label="Site">
+      <ul class="site-nav">
+        <li><a href="../setup.html">Setup</a></li>
+        <li><a href="../index.html#lessons">Lessons</a></li>
+        <li><a href="../index.html#demos">Demos</a></li>
+        <li><a href="../assignments.html">Assignments</a></li>
+        <li><a href="../tutor.html">AI tutor</a></li>
+        <li><a href="../reference/cheat-sheet.html">Cheat sheet</a></li>
+        <li><a href="../reference/glossary.html" aria-current="true">Glossary</a></li>
+        <li><a href="../resources.html">Resources</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="prose">
+  <p class="eyebrow">Reference</p>
+  <h1>Glossary</h1>
+  <p class="lede">Fifty terms, each with one meaning. The lessons, the demonstrations, the assignments and the tutor all use them this way, so a word never shifts under you.</p>
+
+  <nav aria-label="Glossary index">
+    <p class="meta">
+      <a href="#acceptance-criteria">Acceptance criteria</a> ·
+      <a href="#agent">Agent</a> ·
+      <a href="#blocked-by">Blocked by</a> ·
+      <a href="#branch">Branch</a> ·
+      <a href="#cd">CD</a> ·
+      <a href="#check">Check</a> ·
+      <a href="#ci">CI</a> ·
+      <a href="#clone">Clone</a> ·
+      <a href="#closing-keyword">Closing keyword</a> ·
+      <a href="#commit">Commit</a> ·
+      <a href="#default-branch">Default branch</a> ·
+      <a href="#dependency-diagram">Dependency diagram</a> ·
+      <a href="#diff">Diff</a> ·
+      <a href="#eval">Eval</a> ·
+      <a href="#frontier">Frontier</a> ·
+      <a href="#gh">gh</a> ·
+      <a href="#git">Git</a> ·
+      <a href="#github-actions">GitHub Actions</a> ·
+      <a href="#grader">Grader</a> ·
+      <a href="#harness">Harness</a> ·
+      <a href="#head">HEAD</a> ·
+      <a href="#issue">Issue</a> ·
+      <a href="#issue-form">Issue form</a> ·
+      <a href="#job">Job</a> ·
+      <a href="#label">Label</a> ·
+      <a href="#merge">Merge</a> ·
+      <a href="#mermaid">Mermaid</a> ·
+      <a href="#origin">origin</a> ·
+      <a href="#outcome">Outcome</a> ·
+      <a href="#pass-to-pass">Pass-to-pass and fail-to-pass</a> ·
+      <a href="#pull-request">Pull request</a> ·
+      <a href="#push">Push, fetch and pull</a> ·
+      <a href="#remote">Remote</a> ·
+      <a href="#repository">Repository</a> ·
+      <a href="#required-check">Required check</a> ·
+      <a href="#review">Review</a> ·
+      <a href="#ruleset">Ruleset</a> ·
+      <a href="#runner">Runner</a> ·
+      <a href="#session">Session</a> ·
+      <a href="#squash-merge">Squash merge</a> ·
+      <a href="#staging-area">Staging area</a> ·
+      <a href="#sub-issue">Sub-issue</a> ·
+      <a href="#swe-bench">SWE-bench</a> ·
+      <a href="#task">Task</a> ·
+      <a href="#trace">Trace</a> ·
+      <a href="#tracer-bullet">Tracer bullet</a> ·
+      <a href="#transcript">Transcript</a> ·
+      <a href="#trial">Trial</a> ·
+      <a href="#workflow">Workflow</a> ·
+      <a href="#working-tree">Working tree</a>
+    </p>
+  </nav>
+
+  <p>Quotations are from the official documentation of git, GitHub and Claude Code, or from the paper or post named, as read on 7 December 2026. Terms marked <em>ours</em> are this course's own usage.</p>
+
+  <h2 id="git-terms">Git: the history</h2>
+  <dl class="glossary">
+    <dt id="git">Git</dt>
+    <dd>A version control system that records a project as a series of snapshots. In <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">Pro Git's words</a>, <q>Git thinks of its data more like a series of snapshots of a miniature filesystem.</q> Git runs on your laptop; GitHub is a service that hosts git repositories and adds issues, pull requests and checks around them.</dd>
+
+    <dt id="repository">Repository</dt>
+    <dd>A project's files together with their whole history. On GitHub a repository is also where the project's issues, pull requests, checks and settings live. It is <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories">public or private</a>. <span class="see">See <a href="#clone">clone</a>, <a href="#remote">remote</a>.</span></dd>
+
+    <dt id="working-tree">Working tree</dt>
+    <dd>The files you see and edit in the repository's folder. Pro Git describes <a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">three states</a> a file can be in: <q>modified, staged, and committed</q>. A modified file in the working tree is not yet in any commit. <span class="see">See <a href="#staging-area">staging area</a>.</span></dd>
+
+    <dt id="staging-area">Staging area</dt>
+    <dd>What the next commit will contain. <code>git add</code> puts a change there, and <q><a href="https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository">the commit records the snapshot you set up in your staging area</a></q>. Also called the index.</dd>
+
+    <dt id="commit">Commit</dt>
+    <dd>One saved snapshot of the project, with a message, an author and a pointer to the commit or commits before it: <q><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">zero parents for the initial commit, one parent for a normal commit, and multiple parents</a></q> for a merge. The chain of parents is the history. In this course every commit message ends with <code>Refs #&lt;issue&gt;</code>, so the history leads back to the request. <span class="see">In data science terms: a versioned, immutable record, like a row in an append-only log.</span></dd>
+
+    <dt id="diff">Diff</dt>
+    <dd>The lines that differ between two versions: added lines marked <code>+</code>, removed lines <code>-</code>. <code>git diff</code> shows the changes you have not staged yet; a pull request's <strong>Files changed</strong> tab shows its diff against the base branch.</dd>
+
+    <dt id="branch">Branch</dt>
+    <dd>A name that points to a commit and moves forward as you commit. <q><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">A branch in Git is simply a lightweight movable pointer to one of these commits.</a></q> Branches are cheap, so this course uses one per issue, named <code>&lt;issue-number&gt;-&lt;slug&gt;</code>. Create one and switch to it with <code>git switch -c</code>. <span class="see">See <a href="#default-branch">default branch</a>, <a href="#head">HEAD</a>.</span></dd>
+
+    <dt id="default-branch">Default branch</dt>
+    <dd>The branch a repository treats as its main line, usually called <code>main</code>. Pull requests target it by default, and <a href="#closing-keyword">closing keywords</a> work only in pull requests that target it. <q><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">The "master" branch in Git is not a special branch.</a></q> What makes <code>main</code> special is how the team, and its <a href="#ruleset">ruleset</a>, treat it.</dd>
+
+    <dt id="head">HEAD</dt>
+    <dd>Git's name for where you are: <q><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">a pointer to the local branch you're currently on</a></q>. When you commit, the branch that HEAD points to moves forward.</dd>
+
+    <dt id="merge">Merge</dt>
+    <dd>Bringing the commits of one branch into another. In this course you merge through a pull request, on GitHub, never by pushing to <code>main</code>. GitHub offers three methods: a merge commit, <a href="#squash-merge">squash and merge</a>, and rebase and merge. <span class="see">See <a href="https://docs.github.com/en/pull-requests/reference/pull-request-merges">Pull request merges</a>.</span></dd>
+
+    <dt id="squash-merge">Squash merge</dt>
+    <dd>Merging a pull request as one new commit on the base branch: <q><a href="https://docs.github.com/en/pull-requests/reference/pull-request-merges">the pull request's commits are squashed into a single commit</a></q>. The history of <code>main</code> then has one commit per pull request, and so one per issue. This course squash-merges.</dd>
+  </dl>
+
+  <h2 id="remote-terms">Git: you and GitHub</h2>
+  <dl class="glossary">
+    <dt id="remote">Remote</dt>
+    <dd>Another copy of the repository that yours exchanges commits with, usually the one on GitHub. Git refers to it by a short name. <span class="see">See <a href="#origin">origin</a>.</span></dd>
+
+    <dt id="origin">origin</dt>
+    <dd>In Pro Git's words, <q><a href="https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes">the default name Git gives to the server you cloned from</a></q>. <code>origin/main</code> is your repository's record of where <code>main</code> was on GitHub the last time you fetched.</dd>
+
+    <dt id="clone">Clone</dt>
+    <dd>Making a full local copy of a repository, history and all: <q><a href="https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository">Every version of every file for the history of the project is pulled down by default</a></q>. <code>gh repo clone YOUR-NAME/pulse</code> and <code>git clone https://github.com/YOUR-NAME/pulse.git</code> do the same thing.</dd>
+
+    <dt id="push">Push, fetch and pull</dt>
+    <dd>The three ways commits travel. <code>git push</code> sends your branch's new commits to the remote. <code>git fetch</code> <q><a href="https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes">only downloads the data to your local repository — it doesn't automatically merge it</a></q>. <code>git pull</code> fetches and then brings your current branch up to date. Since recent versions of git, it <a href="https://git-scm.com/docs/git-pull">only fast-forwards by default</a>: if your branch and the remote's have both moved on, it stops and says so instead of merging. A push is refused if it breaks a rule on the remote, such as a <a href="#ruleset">ruleset</a> on <code>main</code>.</dd>
+
+    <dt id="gh">gh</dt>
+    <dd>The GitHub CLI: GitHub's command-line tool for issues, pull requests, checks and repositories (<a href="https://cli.github.com/">cli.github.com</a>). Coding agents use it as you do: <q><a href="https://code.claude.com/docs/en/best-practices">With <code>gh</code> installed and signed in, for example, Claude will open pull requests and read review comments without any explanation from you.</a></q></dd>
+  </dl>
+
+  <h2 id="issue-terms">Issues: what was asked</h2>
+  <dl class="glossary">
+    <dt id="issue">Issue</dt>
+    <dd>A written record of a piece of work: a bug, a request, a question. <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issues">You can create issues in your repository to plan, discuss, and track work.</a></q> In this course the issue is the specification. It says what was asked and what will count as done, for whoever does the work, person or agent. <span class="see">In eval terms it is the <a href="#task">task</a>.</span></dd>
+
+    <dt id="issue-form">Issue form</dt>
+    <dd>A YAML file in <code>.github/ISSUE_TEMPLATE/</code> that turns "New issue" into a form with fields. <q><a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates">The form inputs are converted to a standard markdown issue comment.</a></q> Of a field marked <code>required</code>, GitHub's form schema says: <q><a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema">Prevents form submission until element is completed. Only for public repositories.</a></q> Issue forms are in public preview.</dd>
+
+    <dt id="acceptance-criteria">Acceptance criteria</dt>
+    <dd><em>Ours, in this sense.</em> The checklist in an issue that defines done. Each criterion can be checked by running or reading something, so two people would agree on whether it is met. In this course each criterion becomes at least one test. <span class="see">In data science terms: the evaluation metric, written down before the model is trained.</span></dd>
+
+    <dt id="label">Label</dt>
+    <dd>A tag on an issue or pull request, such as <code>bug</code> or <code>enhancement</code>. Every new GitHub repository starts with <a href="https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels">ten default labels</a>. Matt Pocock's skills add triage labels such as <code>ready-for-agent</code>.</dd>
+
+    <dt id="sub-issue">Sub-issue</dt>
+    <dd>An issue placed under a parent issue, to break a large piece of work into parts. <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues">You can add up to 100 sub-issues per parent issue and create up to eight levels of nested sub-issues.</a></q> A sub-issue says what belongs to what, not what comes first. <span class="see">See <a href="#blocked-by">blocked by</a>.</span></dd>
+
+    <dt id="blocked-by">Blocked by</dt>
+    <dd>GitHub's dependency link between issues: issue B is <em>blocked by</em> issue A when A must be done before B can start, and A is then <em>blocking</em> B. Set it in the issue's <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies">Relationships</a> sidebar, or with <code>gh issue create --blocked-by</code> and <code>gh issue edit --add-blocked-by</code>. GitHub refuses a loop between two issues, but in a test on 7 December 2026 it accepted a longer one, so check your diagram yourself: a plan with a loop in it can never start.</dd>
+  </dl>
+
+  <h2 id="pr-terms">Pull requests: what was done</h2>
+  <dl class="glossary">
+    <dt id="pull-request">Pull request</dt>
+    <dd><q><a href="https://docs.github.com/en/pull-requests/reference/pull-requests">Pull requests are proposals to merge code changes into a project.</a></q> A pull request asks to merge a head branch (your work) into a base branch (usually <code>main</code>), and collects the diff, the checks, the review and the discussion in one place. In this course it is the evidence: what changed, why, and how the author checked it. <span class="see">In eval terms it is part of the <a href="#outcome">outcome</a>.</span></dd>
+
+    <dt id="closing-keyword">Closing keyword</dt>
+    <dd>A word such as <code>Closes</code>, <code>Fixes</code> or <code>Resolves</code> followed by an issue number in a pull request's description. It links the two, and merging the pull request closes the issue. <q><a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">The special keywords in a pull request description are interpreted only when the pull request targets the repository's default branch.</a></q></dd>
+
+    <dt id="review">Review</dt>
+    <dd>A reader's verdict on a pull request: <em>Comment</em>, <em>Approve</em> or <em>Request changes</em>. <q><a href="https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request">Pull request authors cannot approve their own pull requests.</a></q> On its own, Request changes is advice: it blocks merging only when a ruleset or branch protection requires a pull request. In this course a review judges the change against the issue's acceptance criteria, with evidence. <span class="see">In eval terms the reviewer is a <a href="#grader">grader</a>.</span></dd>
+  </dl>
+
+  <h2 id="ci-terms">Checks: the first evaluation</h2>
+  <dl class="glossary">
+    <dt id="ci">CI (continuous integration)</dt>
+    <dd>Merging everyone's work into the main line often, with every merge checked automatically. Martin Fowler: <q><a href="https://martinfowler.com/articles/continuousIntegration.html">Each of these integrations is verified by an automated build (including test) to detect integration errors as quickly as possible.</a></q> On GitHub, CI usually means a <a href="#workflow">workflow</a> that runs the tests on every pull request.</dd>
+
+    <dt id="cd">CD (continuous delivery or deployment)</dt>
+    <dd>Two related practices that share the initials. Continuous <em>delivery</em> keeps the product always ready to release: <q><a href="https://continuousdelivery.com/">the ability to get changes of all types … into production, or into the hands of users, safely and quickly</a></q>. Continuous <em>deployment</em> releases every change that passes. This course's site is continuously deployed: each merge to <code>main</code> that passes its checks is published.</dd>
+
+    <dt id="github-actions">GitHub Actions</dt>
+    <dd>GitHub's automation service: <q><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">a continuous integration and continuous delivery (CI/CD) platform that allows you to automate your build, test, and deployment pipeline</a></q>. <span class="see">See <a href="#workflow">workflow</a>, <a href="#job">job</a>, <a href="#runner">runner</a>.</span></dd>
+
+    <dt id="workflow">Workflow</dt>
+    <dd><q><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">A workflow is a configurable automated process that will run one or more jobs.</a></q> It is a YAML file in <code>.github/workflows/</code>, run when an event such as a push or a pull request happens.</dd>
+
+    <dt id="job">Job</dt>
+    <dd><q><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">A job is a set of steps in a workflow that is executed on the same runner.</a></q> Jobs run in parallel unless one <code>needs</code> another; then it waits for it, which gives a dependency graph. Each job reports one <a href="#check">check</a>, named after the job.</dd>
+
+    <dt id="runner">Runner</dt>
+    <dd><q><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">A runner is a server that runs your workflows when they're triggered.</a></q> GitHub provides runners such as <code>ubuntu-latest</code>, and <q>each workflow run executes in a fresh, newly-provisioned virtual machine</q>, so nothing carries over from the last run.</dd>
+
+    <dt id="check">Check</dt>
+    <dd>An automated pass or fail reported on a commit, shown on a pull request with a tick or a cross. Each Actions job reports one. A check answers one question that someone thought to automate, so green is necessary, not sufficient. <span class="see">In eval terms a check is a code-based <a href="#grader">grader</a>.</span></dd>
+
+    <dt id="required-check">Required check</dt>
+    <dd>A check that must pass before a pull request can merge into a protected branch. <q><a href="https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks">Required checks must pass on the latest commit SHA.</a></q> Set through a <a href="#ruleset">ruleset</a>.</dd>
+
+    <dt id="ruleset">Ruleset</dt>
+    <dd>A named set of rules for branches, such as <em>Require a pull request before merging</em> and required checks on <code>main</code>. <q><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">Rulesets are available in public repositories with GitHub Free</a></q>, and in private ones on paid plans. A ruleset turns a convention into a gate.</dd>
+  </dl>
+
+  <h2 id="planning-terms">Planning: what comes first</h2>
+  <dl class="glossary">
+    <dt id="dependency-diagram">Dependency diagram</dt>
+    <dd>A drawing of what must happen before what: boxes for pieces of work, arrows from each prerequisite to what needs it. In this course it is drawn for issues (<a href="#blocked-by">blocked by</a>) and for CI jobs (<code>needs</code>). A useful one has no cycles. <span class="see">In data science terms: a DAG, as in a pipeline or a causal diagram.</span></dd>
+
+    <dt id="mermaid">Mermaid</dt>
+    <dd>A text format for diagrams that GitHub draws wherever Markdown is rendered: <q><a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams">Diagram rendering is available in GitHub Issues, GitHub Discussions, pull requests, wikis, and Markdown files.</a></q> Write it in a fenced block that starts <code>```mermaid</code>.</dd>
+
+    <dt id="frontier">Frontier</dt>
+    <dd>The pieces of work that can start now, because everything blocking them is done. Pocock's ticket skill says to <q><a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/to-tickets/SKILL.md">Work the <strong>frontier</strong>: any ticket whose blockers are all done.</a></q></dd>
+
+    <dt id="tracer-bullet">Tracer bullet</dt>
+    <dd>A thin slice of a feature that runs end to end, so it can be shown working on its own. <q><a href="https://www.aihero.dev/tracer-bullets">It's a small, end-to-end slice of functionality that touches all the layers of your system at once.</a></q> Its opposite is a horizontal slice, one layer at a time, where nothing works until every layer has landed. Also called a vertical slice.</dd>
+  </dl>
+
+  <h2 id="eval-terms">Agents, traces and evals</h2>
+  <dl class="glossary">
+    <dt id="agent">Agent</dt>
+    <dd>A model working in a loop with tools: it reads files, runs commands and edits code until it judges the task done. In this course the agent is Claude Code, which opens issues and pull requests with <a href="#gh">gh</a> as you do.</dd>
+
+    <dt id="harness">Harness</dt>
+    <dd>Everything around the model that makes it an agent: its tools, its instructions (<code>CLAUDE.md</code>, skills) and its permissions. <q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">When we evaluate "an agent," we're evaluating the harness and the model working together.</a></q> An evaluation harness is the separate machinery that runs and grades evals.</dd>
+
+    <dt id="session">Session</dt>
+    <dd>One conversation with Claude Code, from start until you clear or close it. Each is saved as a <a href="#transcript">transcript</a>. This course uses one session per issue, because a fresh session starts with only the issue and the repository's instructions in mind.</dd>
+
+    <dt id="transcript">Transcript</dt>
+    <dd>The full record of a session. <q><a href="https://code.claude.com/docs/en/sessions">By default, Claude Code stores transcripts as JSONL at <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code></a></q>, kept for 30 days. <code>/export</code> saves a readable copy. Anthropic's evals post treats transcript and <a href="#trace">trace</a> as one word: <q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">A transcript (also called a trace or trajectory) is the complete record of a trial</a></q>.</dd>
+
+    <dt id="trace">Trace</dt>
+    <dd>Two meanings, both in use. In observability, a trace is a tree of timed steps (spans) for one request: <q><a href="https://opentelemetry.io/docs/specs/otel/overview/">a directed acyclic graph (DAG) of Spans</a></q>. Claude Code can export these. In evals, a trace is the <a href="#transcript">transcript</a> of a run. In this course, "the history is the trace": issue, commits and pull request are the durable record of what an agent did, and they outlive the 30-day transcript.</dd>
+
+    <dt id="task">Task</dt>
+    <dd>In Anthropic's words, a task <q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">is a single test with defined inputs and success criteria</a></q>. A well-written issue is one: the inputs are the repository and the issue, and the success criteria are its acceptance criteria.</dd>
+
+    <dt id="trial">Trial</dt>
+    <dd><q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Each attempt at a task is a trial.</a></q> Agents vary from run to run, so one trial tells you little. One Claude Code session on one issue is one trial.</dd>
+
+    <dt id="outcome">Outcome</dt>
+    <dd><q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">The outcome is the final state in the environment at the end of the trial.</a></q> For a coding agent it is the change itself: the pull request's diff, the code as the session left it. The checks and the review grade it; the merge is a verdict on it. It is not what the agent says it did.</dd>
+
+    <dt id="grader">Grader</dt>
+    <dd><q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">A grader is logic that scores some aspect of the agent's performance.</a></q> Graders are based on code (tests, checks), on a model (an automated review), or on people (you, reviewing against the acceptance criteria).</dd>
+
+    <dt id="eval">Eval</dt>
+    <dd><q><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">An evaluation ("eval") is a test for an AI system: give an AI an input, then apply grading logic to its output to measure success.</a></q> Assignment 3's eval table is a small one: one row per pull request, graded against its issue.</dd>
+
+    <dt id="swe-bench">SWE-bench</dt>
+    <dd>A benchmark built from real GitHub issues and the pull requests that resolved them: <q><a href="https://arxiv.org/abs/2310.06770">2,294 software engineering problems drawn from real GitHub issues and corresponding pull requests across 12 popular Python repositories</a></q>. An agent gets the issue and the code and must produce a patch that makes the right tests pass. Its human-checked subset, <a href="https://openai.com/index/introducing-swe-bench-verified/">SWE-bench Verified</a>, has 500 tasks.</dd>
+
+    <dt id="pass-to-pass">Pass-to-pass and fail-to-pass</dt>
+    <dd>SWE-bench's two kinds of test. Fail-to-pass tests failed before the fix and must pass after it: they check that the issue is resolved. Pass-to-pass tests passed before and must still pass: <q><a href="https://arxiv.org/pdf/2310.06770v3">to ensure that the revision does not break or violate any existing expected behavior</a></q>. Your test-first habit makes the first kind; the rest of your suite is the second.</dd>
+  </dl>
+
+  <p class="meta">Sources were read on 7 December 2026. Quotations keep the spelling and punctuation of the originals.</p>
+
+  <nav class="pager" aria-label="Related pages">
+    <a href="cheat-sheet.html"><span>Reference</span>Cheat sheet</a>
+    <a class="next" href="../resources.html"><span>Next</span>Resources</a>
+  </nav>
+</article>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <p>Issues and Pull Requests for Agentic Work: a week-one module for graduate students. Every company and person in the examples is invented.</p>
+    <p>Sources are linked where they are used, and the annotated list is on the <a href="../resources.html">Resources</a> page.</p>
+  </div>
+</footer>
+</body>
+</html>
