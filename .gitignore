@@ -1,0 +1,27 @@
+# Instructor-only material: the lecture deck, the demonstration scripts, worked solutions,
+# research notes and checkers. Kept out of the public repository on purpose.
+instructor/
+
+# Review checklists are for the instructor's eyes only.
+*-CHECKLIST.docx
+
+# Build output
+node_modules/
+_site/
+assets/js/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.log
+~$*
+
+# Python, when the kit's tests or scripts are run in place
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+starter-kit/**/out/
+
+# Local Claude Code state
+.claude/settings.local.json
